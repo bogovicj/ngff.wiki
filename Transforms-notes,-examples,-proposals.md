@@ -2,8 +2,10 @@
 
 ## Spaces
 
+[Details here](https://github.com/bogovicj/ngff/blob/coord-transforms/latest/index.bs#L212-L250), in summary:
+
 * A named space is set of named axes
-* There is a default named space for array data
+* There is a default space for array data
 
 ### Discrete vs continuous
 
