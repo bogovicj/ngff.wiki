@@ -7,6 +7,31 @@
 * A named space is set of named axes
 * There is a default space for array data
 
+### Uniqueness of axis names
+
+Axis names should be unique across all spaces.
+
+Unfortunately, it makes defining spaces a little more verbose.  For example, suppose we have two datasets "volume" and "target", and both have corresponding physical spaces, then axis names might need to look like this:
+```json
+{
+  "name" : "volume_um",
+  "axes" : [
+    {"name": "volume-x", "type": "space", "unit": "micrometer"},
+    {"name": "volume-y", "type": "space", "unit": "micrometer"},
+    {"name": "volume-z", "type": "space", "unit": "micrometer"}
+  ]
+},
+{
+  "name" : "target_um",
+  "axes" : [
+    {"name": "target-x", "type": "space", "unit": "micrometer"},
+    {"name": "target-y", "type": "space", "unit": "micrometer"},
+    {"name": "target-z", "type": "space", "unit": "micrometer"}
+  ]
+}
+```
+
+
 ### Discrete vs continuous
 
 The spec should include some notion of discrete (indexable by integers) vs continuous (indexable by float/double).  This property should correspond to an axis, not a space [see here](https://github.com/bogovicj/ngff/blob/f0da62ad36bc138c4392df0ef19eb14fbdbcf0cb/latest/index.bs#L218).
