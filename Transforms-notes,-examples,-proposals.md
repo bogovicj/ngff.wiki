@@ -9,7 +9,7 @@
 
 ### Discrete vs continuous
 
-The spec should include some notion of discrete (indexable by integers) vs continuous (indexable by float/double).  This property should correspond to an axis, not a space.
+The spec should include some notion of discrete (indexable by integers) vs continuous (indexable by float/double).  This property should correspond to an axis, not a space [see here](https://github.com/bogovicj/ngff/blob/f0da62ad36bc138c4392df0ef19eb14fbdbcf0cb/latest/index.bs#L218).
 
 ## Transforms
 
@@ -17,34 +17,6 @@ The spec should include some notion of discrete (indexable by integers) vs conti
   * a transform specifies its input and output spaces
   * dimensionality must match of course
 * Transforms must have a unique name
-
-
-
-
-## Composing transformations
-
-Given a set of transformations, implementation probably should be able to compose transformations with compatible outputs / inputs.  For example, if these are given:
-
-```json
-[
-{ "name":"A>B", "input_space": "A", "output_space": "B"},
-{ "name":"B>C", "input_space": "B", "output_space": "C" }                                                                                                                                                                                     
-]
-```
-The existence of 
-```json
-[
-{ "name":"A>C", "input_space": "A", "output_space": "C",
-  "type" : "sequence", 
-  "transforms" : ["A>B", "B>C"]},
-]
-```
-should be understood / implied without being explicitly defined. This will be useful for some downstream applications, but is by no means required.
-
-## Consequences of array space
-
-### Nothing can escape
-
 
 ### Dictionary keys
 
@@ -63,9 +35,63 @@ Brain storming some possible names for input / output spaces for transformations
    * `target`
    * `target_space`
 
+## Composing transformations
+
+Given a set of transformations, implementations may need to compose transformations with compatible outputs / inputs.  For example, if these are given:
+
+```json
+[
+{ "name":"A>B", "input_space": "A", "output_space": "B"},
+{ "name":"B>C", "input_space": "B", "output_space": "C" }                                                                                                                                                                                     
+]
+```
+The existence of 
+```json
+[
+{ "name":"A>C", "input_space": "A", "output_space": "C",
+  "type" : "sequence", 
+  "transforms" : ["A>B", "B>C"]},
+]
+```
+should be understood / implied without being explicitly defined. This will be useful for some downstream applications, but is by no means required.
+
+## Inverting transformations
+
+Given a transformation, implementations may need to invert transformations of sufficiently simple type. For example, given:
+
+```json
+[
+{ "name": "simple", "input_space": "A", "output_space": "B",
+  "type" : "scale", 
+  "scale" : [2, 4, 8] },
+]
+```
+
+then it may be useful to implicitly include the transformation 
+
+```json
+[
+{ "name": "simple-inverse", "input_space": "B", "output_space": "A",
+  "type" : "scale", 
+  "scale" : [0.5, 0.25, 0.125] },
+]
+```
+and to understand that "simple-inverse" transform is the inverse of "simple" (the composition of the two transforms is the `identity`).
+In the context of registration, this enables viewers to show the moving image in target image space and to show the target image in moving image space without having to define another redundant transformation.
+
+### Explicitly defining inverses 
+
+Some non-linear registration methods output both forward and inverse transforms. It could be useful to have a structure that either groups the transforms together, or flags them as inverses of each other.  (TODO - sketch this out)
+
+## Nothing can escape array space
+
+TODO - explain this
+
+
 ## Links
 * [Stories / use cases](https://github.com/ome/ngff/issues/84)
 * [Examples](https://github.com/bogovicj/ngff/wiki/Transform-Examples)
+* [Hackathon meeting notes 2022-Feb-01](https://hackmd.io/EUK0y-WnQmWl7K14QMzpVg?view)
 * https://github.com/saalfeldlab/n5-ij/wiki/Named-Spaces-for-Transformations
 * https://github.com/saalfeldlab/n5-ij/wiki/OME-Zarr-hackathon-2022
 * https://github.com/ome/ngff/pull/63#discussion_r729998007
