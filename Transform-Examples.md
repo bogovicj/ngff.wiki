@@ -2,7 +2,7 @@
 
 These examples correspond to those stories / use cases [here](https://github.com/ome/ngff/issues/84).
 
-## Basic / "native resolution"
+## Native resolution
 
 A transformation that describes pixel spacing / offset in physical units
 
@@ -97,3 +97,7 @@ In example 1 above, the crop translation is given in physical units. It is possi
 ]
 ```
 Just as above, we want a sequence transforms that take the dataset from "array space" to "volume" space.  In this case, that path is `"" -> crop_px -> volume`, so the the sequence of transforms is would be `["crop_offset", "crop_to_micrometers"]`
+
+## Affine registration
+
+In this use case, assume "volume" dataset as in [native-resolution](#native-resolution)
