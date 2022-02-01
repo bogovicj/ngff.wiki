@@ -114,10 +114,13 @@ TODO - explain this
 
 ## Subset brainstorming
 
-This spec enables concisely describing applying transforms to subsets of axis. This depends on the uniqueness of axis names across spaces.
+Goal: describe transforms on subsets of axes. Example 1: specify the spatial and temporal resolution of a dataset with spatial, temporal, and channel dimensions. Example 2: [lens correction](https://github.com/ome/ngff/issues/84#issuecomment-1026844181).
 
-Goal, concisely describe resolution for the spatial axes of a dataset with a channels dimension.
-* I like the idea of giving an array of axis names.
+**Main idea**: First, specify a space for a dataset by giving names and types to all its coordinate axes. Then, any transformations specified elsewhere need not act on all the axes, but only a subset of them. This requires that axis names be unique across spaces.
+
+To be extra concise, I like the idea of giving an array of input / output axis names to a transform for this reason.
+
+If invertibility / transform paths are not a concern, it also enables re-using transformations. TODO explain how to do this with [the affine registration example](https://github.com/bogovicj/ngff/wiki/Transform-Examples#affine-registration).
 
 ### Option A
 
