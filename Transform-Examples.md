@@ -137,3 +137,9 @@ An affine registration from volume to target is simply a tranformation between t
   "output_space" : "target_micrometers"
 }
 ```
+
+Given this and the prerequisite transforms, a user / algorithm  / viewer can correctly show the "volume" dataset in
+1) "raw" pixel coordinates
+2) "native physical" coordinates in micrometers
+3) the physical coordinate space of the "target"
+4) the pixel coordinate space of the "target" (using the inverse of `to_tgt_um` transform)
