@@ -127,7 +127,7 @@ and outputs
 ```json
 { "name" : "calibrated"
   "axes" : [
-    {"name": "c", "discrete" : true },
+    {"name": "c", "type" : "channel", "discrete" : true },
     {"name": "z", "type": "space", "unit": "micrometer"},
     {"name": "y", "type": "space", "unit": "micrometer"},
     {"name": "x", "type": "space", "unit": "micrometer"},
@@ -158,6 +158,8 @@ fundamental that a shorthand is worth it.
 ```
 
 ### Option C
+
+Options C and D are more verbose (more explicit?) methods that are valid.
 
 Transformations can take an array axis names instead of a space name.
 
@@ -190,10 +192,19 @@ and a space for the calibrated axes
 Next, transforms hold the information we need:
 ```json
 [
-{ "name": "spatial-resolution", "type": "scale", "scale" : [2, 3, 4], 
-  "input_axes" : ["raw-z", "raw-y", "raw-x"], "output_axes", ["z", "y", "x"]},
-{ "name": "temporal-resolution", "type": "scale", "scale" : [42],
-  "input_axes" : ["raw-t"], "output_axes", ["t"]},
+{ 
+  "name": "spatial-resolution", 
+  "type": "scale",
+  "scale" : [2, 3, 4], 
+  "input_axes" : ["raw-z", "raw-y", "raw-x"],
+  "output_axes", ["z", "y", "x"]
+},
+{ 
+  "name": "temporal-resolution", 
+  "type": "scale", 
+  "scale" : [99],
+  "input_axes" : ["raw-t"], 
+  "output_axes", ["t"]},
 ]
 ```
 
@@ -206,12 +217,16 @@ and we can map to the calibrated space's axes more directly:
 ```json
 [
 { 
-  "name": "spatial-resolution", "type": "scale", "scale" : [2, 3, 4], 
+  "name": "spatial-resolution",
+  "type": "scale", 
+  "scale" : [2, 3, 4], 
   "input_axes" : ["dim_1", "dim_2", "dim_3"],
   "output_axes", ["z", "y", "x"]
 },
 { 
-  "name": "temporal-resolution", "type": "scale", "scale" : [42],
+  "name": "temporal-resolution", 
+  "type": "scale", 
+  "scale" : [99],
   "input_axes" : ["dim_4"], 
   "output_axes", ["t"]
 }
