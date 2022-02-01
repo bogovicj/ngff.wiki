@@ -1,12 +1,14 @@
 # Transform examples
 
-These examples correspond to those stories / use cases [here](https://github.com/ome/ngff/issues/84).
+These examples correspond to those stories / use cases [here](https://github.com/ome/ngff/issues/84). 
+
+Note the use of [the space-with-no-name, "array space"](https://github.com/bogovicj/ngff/blob/coord-transforms/latest/index.bs#L245-L250).
 
 ## Native resolution
 
 A transformation that describes pixel spacing / offset in physical units
 
-### Example 
+### resolution example 
 
 This transform specification would be appropriate in the metadata for a 3D dataset called "volume".
 
@@ -28,11 +30,11 @@ This transform specification would be appropriate in the metadata for a 3D datas
 }]
 ```
 
-## Crop / cutout
+## Crop
 
 A transformation that describes the relationship of a crop or cutout to a whole.
 
-### Example 1
+### crop example 1
 
 Assume two 3D datasets exist, one called "volume" (the whole image) and "crop", a subset of volume.
 Also assumes "volume_micrometers" space exists.
@@ -66,7 +68,7 @@ Also assumes "volume_micrometers" space exists.
 
 To correctly display the crop in the original "volume" space, we need a sequence transforms that take the dataset from "array space" to "volume" space.  In this case, that path is `"" -> crop_micrometers -> volume`, so the the sequence of transforms is would be `["to_crop_micrometers", "crop_um"]`
 
-### Example 2
+### crop example 2
 
 In example 1 above, the crop translation is given in physical units. It is possible specify the offset in pixel units, like this:
 
@@ -100,4 +102,38 @@ Just as above, we want a sequence transforms that take the dataset from "array s
 
 ## Affine registration
 
-In this use case, assume "volume" dataset as in [native-resolution](#native-resolution)
+A transformation that represents an image being registered to another image.
+
+The examples below will assume the "volume" dataset as in [native-resolution](#native-resolution), and a "target" dataset with this metadata:
+
+```json
+"space" : {
+  "name" : "target_micrometers",
+  "axes" : [
+    {"name": "tgt-z", "type": "space", "unit": "micrometer"},
+    {"name": "tgt-y", "type": "space", "unit": "micrometer"},
+    {"name": "tgt-x", "type": "space", "unit": "micrometer"}
+  ]
+},
+"transformations": [{
+  "name": "to_tgt_um",
+  "type": "scale",
+  "scale" : [1.1, 1.1, 1.1],
+  "input_space" : "",
+  "output_space" : "target_micrometers"
+}]
+```
+
+## affine example
+
+An affine registration from volume to target is simply a tranformation between the two spaces:
+
+```json
+{
+  "name": "volume-to-target",
+  "type": "affine",
+  "affine" : [1.1, 0.2, 0.3, 40,   0.5, 1.6, 0.7, 80,  0.9, 0.10, 1.11, 120],
+  "input_space" : "volume_micrometers",
+  "output_space" : "target_micrometers"
+}
+```
