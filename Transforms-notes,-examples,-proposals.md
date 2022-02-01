@@ -35,6 +35,32 @@ be the name of a space. `input` and `output` feel general, and unambiguous.
    * `target_space`
 
 
+## Composing transformations
+
+Given a set of transformations, implementation probably should be able to compose transformations with compatible outputs / inputs.  For example, if these are given:
+
+```json
+[
+{ "name":"A>B", "input_space": "A", "output_space": "B"},
+{ "name":"B>C", "input_space": "B", "output_space": "C" }                                                                                                                                                                                     
+]
+```
+The existence of 
+```json
+[
+{ "name":"A>C", "input_space": "A", "output_space": "C",
+  "type" : "sequence", 
+  "transforms" : ["A>B", "B>C"]},
+]
+```
+should be understood / implied without being explicitly defined. This will be useful for some downstream applications, but is by no means required.
+
+## Consequences of array space
+
+### Nothing can escape
+
+
+
 ## Links
 * [Stories / use cases](https://github.com/ome/ngff/issues/84)
 * [Examples](https://github.com/bogovicj/ngff/wiki/Transform-Examples)
