@@ -18,23 +18,7 @@ The spec should include some notion of discrete (indexable by integers) vs conti
   * dimensionality must match of course
 * Transforms must have a unique name
 
-### Dictionary keys
 
-At at this time, I like `input_space` and `output_space`.  It is nice to emphasize that the value corresponding to that key must 
-be the name of a space. `input` and `output` feel general, and unambiguous.
-
-* name of key for input / source space
-   * `input`
-   * `input_space`
-   * `source`
-   * `source_space`
-* name of key for output / source space
-   * `output`
-   * `output_space`
-   * `destination`
-   * `destination_space`
-   * `target`
-   * `target_space`
 
 
 ## Composing transformations
@@ -62,6 +46,22 @@ should be understood / implied without being explicitly defined. This will be us
 ### Nothing can escape
 
 
+### Dictionary keys
+
+Brain storming some possible names for input / output spaces for transformations. At at this time, Bogovic likes `input_space` and `output_space`.  It is nice to emphasize that the value corresponding to that key must be the name of a space. `input` and `output` feel general, and unambiguous. Saalfeld likes "source" / "target" or the abbreviated "src" / "tgt"
+
+* name of key for input / source space
+   * `input`
+   * `input_space`
+   * `source`
+   * `source_space`
+* name of key for output / source space
+   * `output`
+   * `output_space`
+   * `destination`
+   * `destination_space`
+   * `target`
+   * `target_space`
 
 ## Links
 * [Stories / use cases](https://github.com/ome/ngff/issues/84)
