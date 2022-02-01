@@ -100,6 +100,8 @@ In example 1 above, the crop translation is given in physical units. It is possi
 ```
 Just as above, we want a sequence transforms that take the dataset from "array space" to "volume" space.  In this case, that path is `"" -> crop_px -> volume`, so the the sequence of transforms is would be `["crop_offset", "crop_to_micrometers"]`
 
+Note that the axes of `crop_px` are discrete.
+
 ## Affine registration
 
 A transformation that represents an image being registered to another image.
