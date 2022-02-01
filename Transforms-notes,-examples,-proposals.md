@@ -5,6 +5,10 @@
 * A named space is set of named axes
 * There is a default named space for array data
 
+### Discrete vs continuous
+
+The spec should include some notion of discrete (indexable by integers) vs continuous (indexable by float/double).  This property should correspond to an axis, not a space.
+
 ### Examples
 
 
