@@ -112,8 +112,114 @@ Some non-linear registration methods output both forward and inverse transforms.
 
 TODO - explain this
 
+## Subset brainstorming
+
+This spec enables concisely describing applying transforms to subsets of axis. This depends on the uniqueness of axis names across spaces.
+
+Goal, concisely describe resolution for the spatial axes of a dataset with a channels dimension.
+* I like the idea of giving an array of axis names.
+
+### Option A
+
+Attach a transform to a dataset. When a transform is given as part of a space it is assumed to have inputs of "array space",
+and outputs 
+
+```json
+{ "name" : "calibrated"
+  "axes" : [
+    {"name": "c", "discrete" : true },
+    {"name": "z", "type": "space", "unit": "micrometer"},
+    {"name": "y", "type": "space", "unit": "micrometer"},
+    {"name": "x", "type": "space", "unit": "micrometer"},
+    {"name": "t", "type": "time", "unit": "second"},
+ ],
+ "transform" : {
+    "type" : "scale",
+    "scale" : [ 1, 2, 3, 4, 99],
+ }
+}
+```
+
+### Option B
+
+Shorthand for the above - maybe scaling (and translating?) individual axes is so
+fundamental that a shorthand is worth it.
+
+```json
+{ "name" : "calibrated"
+  "axes" : [
+    {"name": "c", "discrete" : true },
+    {"name": "z", "type": "space", "unit": "micrometer", "scale" : 2 },
+    {"name": "y", "type": "space", "unit": "micrometer", "scale" : 3 },
+    {"name": "x", "type": "space", "unit": "micrometer", "scale" : 4 },
+    {"name": "t", "type": "time", "unit": "second", "scale" : 99},
+ ]
+}
+```
+
+### Option C
+
+Transformations can take an array axis names instead of a space name.
+
+First, make a space to label the raw axes.
+```json
+{ "name" : "raw"
+  "axes" : [
+    {"name": "raw-c", "discrete" : true },
+    {"name": "raw-z", "discrete" : true },
+    {"name": "raw-y", "discrete" : true },
+    {"name": "raw-x", "discrete" : true },
+    {"name": "raw-t", "discrete" : true },
+ ]
+}
+```
+
+and a space for the calibrated axes
+```json
+{ "name" : "calibrated"
+  "axes" : [
+    {"name": "c", "discrete" : true },
+    {"name": "z", "type": "space", "unit": "micrometer"},
+    {"name": "y", "type": "space", "unit": "micrometer"},
+    {"name": "x", "type": "space", "unit": "micrometer"},
+    {"name": "t", "type": "time", "unit": "second"},
+ ]
+}
+```
+
+Next, transforms hold the information we need:
+```json
+[
+{ "name": "spatial-resolution", "type": "scale", "scale" : [2, 3, 4], 
+  "input_axes" : ["raw-z", "raw-y", "raw-x"], "output_axes", ["z", "y", "x"]},
+{ "name": "temporal-resolution", "type": "scale", "scale" : [42],
+  "input_axes" : ["raw-t"], "output_axes", ["t"]},
+]
+```
+
+### Option D
+
+Can be more concise if we allow implicit names for the array space.
+if the ith axis of an array has name `"dim_i"` then the "raw" space is unnecessary
+and we can map to the calibrated space's axes more directly:
+
+```json
+[
+{ 
+  "name": "spatial-resolution", "type": "scale", "scale" : [2, 3, 4], 
+  "input_axes" : ["dim_1", "dim_2", "dim_3"],
+  "output_axes", ["z", "y", "x"]
+},
+{ 
+  "name": "temporal-resolution", "type": "scale", "scale" : [42],
+  "input_axes" : ["dim_4"], 
+  "output_axes", ["t"]
+}
+]
+```
 
 ## Links
+
 * [Stories / use cases](https://github.com/ome/ngff/issues/84)
 * [Examples](https://github.com/bogovicj/ngff/wiki/Transform-Examples)
 * [Hackathon meeting notes 2022-Feb-01](https://hackmd.io/EUK0y-WnQmWl7K14QMzpVg?view)
