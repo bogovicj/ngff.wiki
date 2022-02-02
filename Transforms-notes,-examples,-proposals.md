@@ -200,14 +200,14 @@ Next, transforms hold the information we need:
   "type": "scale",
   "scale" : [2, 3, 4], 
   "input_axes" : ["raw-z", "raw-y", "raw-x"],
-  "output_axes", ["z", "y", "x"]
+  "output_axes": ["z", "y", "x"]
 },
 { 
   "name": "temporal-resolution", 
   "type": "scale", 
   "scale" : [99],
   "input_axes" : ["raw-t"], 
-  "output_axes", ["t"]},
+  "output_axes": ["t"]},
 ]
 ```
 
