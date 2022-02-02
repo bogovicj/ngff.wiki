@@ -60,6 +60,17 @@ Brain storming some possible names for input / output spaces for transformations
    * `target`
    * `target_space`
 
+### Multiple transforms between spaces?
+
+@xulman says:
+> Thinking of spaces as of vertices and transforms as of directed edges, building up chains of transforms to get from space A to B is as finding a path in the directed graph.. and there might be multiple paths -> will they give the same results? if not guaranteed, asking reader to implicitly figure out the path may lead to different interpretation of the same data among readers.
+
+**TLDR; I think in this initial version, there MUST (SHOULD?) exist at most one transform between two spaces in each direction, including through composition.**
+
+"including through composition" means that if `A>B`and `B>C` exist, then another explicit `A>C` transform may not exist.
+
+It could be useful to have multiple transformations between the same two spaces if one has two or more registration methods and wants to compare them. In this case, two paths could give different results. In the future, we might consider giving each transform a "weight" or "cost" to indicate how much it should be preferred during path finding. [jefferislab/BridgingRegistrations](https://github.com/jefferislab/BridgingRegistrations) does that, for example.
+
 ## Composing transformations
 
 Given a set of transformations, implementations may need to compose transformations with compatible outputs / inputs.  For example, if these are given:
