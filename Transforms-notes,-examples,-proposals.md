@@ -223,15 +223,15 @@ and we can map to the calibrated space's axes more directly:
   "name": "spatial-resolution",
   "type": "scale", 
   "scale" : [2, 3, 4], 
-  "input_axes" : ["dim_1", "dim_2", "dim_3"],
-  "output_axes", ["z", "y", "x"]
+  "input_axes": ["dim_1", "dim_2", "dim_3"],
+  "output_axes": ["z", "y", "x"]
 },
 { 
   "name": "temporal-resolution", 
   "type": "scale", 
   "scale" : [99],
   "input_axes" : ["dim_4"], 
-  "output_axes", ["t"]
+  "output_axes": ["t"]
 }
 ]
 ```
