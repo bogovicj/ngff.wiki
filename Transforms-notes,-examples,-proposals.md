@@ -32,10 +32,69 @@ Unfortunately, it makes defining spaces a little more verbose.  For example, sup
 }
 ```
 
-
 ### Discrete vs continuous
 
 The spec should include some notion of discrete (indexable by integers) vs continuous (indexable by float/double).  This property should correspond to an axis, not a space [see here](https://github.com/bogovicj/ngff/blob/f0da62ad36bc138c4392df0ef19eb14fbdbcf0cb/latest/index.bs#L218).
+
+Flagging an axis as discrete indicates to consumers of the data that the axis should not be interpolated; i.e., they may index the data at discrete (integer) coordinates, but not with continuous (floating point) coordinates. Channel dimensions are usually discrete. Physical spatial dimensions are usually continuous.
+
+* Discrete axes may be transformed to a new set of discrete axes through a discrete transformation
+* The output of a continuous transformation MUST not be a discrete axis.
+* Discrete and continuous axes MUST not be "mixed" by a transformation.
+
+Given the spaces:
+```json
+[ 
+  {
+    "name" : "discrete1",
+    "axes" : [ {"name": "i1", "discrete" : true } ]
+  },
+  {
+    "name" : "discrete2",
+    "axes" : [ {"name": "i2", "discrete" : true } ]
+  },
+  {
+    "name" : "continuous1",
+    "axes" : [ {"name": "x1", "type": "space", "unit" : "meters" } ]
+  }
+  {
+    "name" : "continuous2",
+    "axes" : [ {"name": "x2", "type": "space", "unit" : "meters" } ]
+  },
+]
+```
+
+This is allowed:
+
+```json
+"transformation" : {
+  "type": "translation",
+  "translation" : [-25],
+  "input_space" : "discrete1",
+  "output_space" : "discrete2",
+}
+```
+
+This is forbidden:
+```json
+"transformation" : {
+  "type": "translation",
+  "translation" : [0.5],
+  "input_space" : "discrete1",
+  "output_space" : "continuous1",
+}
+```
+
+This is forbidden:
+```json
+"transformation" : {
+  "type": "affine",
+  "affine" : [1, 1, 0,  2, 2, 0],
+  "input_axes" : ["i1", "x1"],
+  "output_axes" : ["i2", "x2"],
+}
+```
+
 
 ## Transforms
 
