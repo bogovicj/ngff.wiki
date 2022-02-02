@@ -6,6 +6,7 @@
 
 * A named space is set of named axes
 * There is a default space for array data
+* Maybe call these "views" but the raw array data should be a "space" as well
 
 ### Uniqueness of axis names
 
@@ -122,6 +123,72 @@ Some non-linear registration methods output both forward and inverse transforms.
 ## Nothing can escape array space
 
 TODO - explain this
+
+## Convenience and shorthands
+
+### Option 1 - Always explicit, no convenience
+
+Every axis and every space must be explicitly given a name, including the discrete pixel / array space for every dataset.
+For example, a dataset "volume" might have 
+
+```
+"array_space" : {
+  "name" : "volume-array",
+  "axes" : [
+    {"name": "volume-0", "discrete": true},
+    {"name": "volume-1", "discrete": true},
+    {"name": "volume-2", "discrete": true}
+  ]
+{
+```
+
+### Option 2a - unique axes, unique space name
+
+If no "array_space" is explicitly given, a default space is understood to exist (without being written in the metadata).
+This default space has an attempt at a unique name say `<dataset-name>-array` with an attempt at unique axes names, say `<dataset-name>_dim_i`.
+
+```
+"array_space" : {
+  "name" : "volume_array",
+  "axes" : [
+    {"name": "volume_dim_0", "discrete": true},
+    {"name": "volume_dim_1", "discrete": true},
+    {"name": "volume_dim_2", "discrete": true}
+  ]
+{
+```
+
+### Option 2b - Default axes, unique space name
+
+If no "array_space" is explicitly given, a default space is understood to exist (without being written in the metadata).
+This default space has an attempt at a unique name say `<dataset-name>-array` with default, shared axes names, say `dim_i`.
+
+```
+"array_space" : {
+  "name" : "volume_array",
+  "axes" : [
+    {"name": "dim_0", "discrete": true},
+    {"name": "dim_1", "discrete": true},
+    {"name": "dim_2", "discrete": true}
+  ]
+{
+```
+
+### Option 3 - array space
+
+If no "array_space" is explicitly given, a default space is understood to exist (without being written in the metadata).
+This default space is shared among all datasets, and has default axes names, also shared across all datasets, say, `dim_i`.
+
+```
+"array_space" : {
+  "name" : "",
+  "axes" : [
+    {"name": "dim_0", "discrete": true},
+    {"name": "dim_1", "discrete": true},
+    {"name": "dim_2", "discrete": true}
+  ]
+{
+```
 
 ## Subset brainstorming
 
