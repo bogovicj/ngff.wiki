@@ -124,7 +124,7 @@ Some non-linear registration methods output both forward and inverse transforms.
 
 TODO - explain this
 
-## Convenience and shorthands
+## Convenience and shorthands for spaces
 
 ### Option 1 - Always explicit, no convenience
 
