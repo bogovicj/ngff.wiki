@@ -40,6 +40,8 @@ Types of transformations that may be useful to support.
 
 ### Details
 
+Some specific considerations for particular transformation types.
+
 #### Rigid
 
 What parametrization should we used?  Sensible choices
