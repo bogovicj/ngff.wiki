@@ -16,7 +16,7 @@ Types of transformations that are essential to support.
 | `inverse_of` | `Transformation:transformation` | inverse of a transformation |
 | `coordinates` | `number[]:list` | A list of coordinates. Length of the list must equal |
 | `sequence` | `Transformation[]:transformations` | sequence of transformations, an empty sequence is the `identity` |
-| `permutation` | `number[]:permutation` | the value of `permutation` must be an array of integers |
+
 
 
 ### Maybe have transformation types
@@ -35,6 +35,7 @@ Types of transformations that may be useful to support.
 | `exp` | `number:base`| exponential |
 | `log` | `number:base`| logarithm |
 | `gamma` | `number:A` <br> `number:gamma` | the 1d transformation `y = a*x^gamma`  |
+| `permutation` | `number[]:permutation` | the value of `permutation` must be an array of integers |
 
 
 ### Details
@@ -47,3 +48,28 @@ What parametrization should we used?  Sensible choices
 * axis + angle
 * Euler angles
 * Tait–Bryan angles
+
+#### Permutation
+
+`permutation` may not be necessary if this construct 
+
+Given the space: 
+```json
+{ "name" : "orig",
+  "axes" : [
+    { "name" : "x" },
+    { "name" : "y" },
+    { "name" : "z" },
+  ]
+```
+
+a permutation might be achievable by creating a new space with permuted axes:
+
+```json
+{ "name" : "permuted",
+  "axes" : [
+    { "name" : "z" },
+    { "name" : "x" },
+    { "name" : "y" },
+  ]
+```
