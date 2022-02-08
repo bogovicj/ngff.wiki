@@ -14,7 +14,6 @@ Types of transformations that are essential to support.
 | `displacement_field` | `String:url`<br>`String:path(null)`<br>`boolean:interleaved(true)` | deformation / displacement field storing one offset for each grid coordinate, `url` points to the data container (e.g. "/field.hdf5" or "/field.tif" and `path` points to the dataset if the container can hold multiple datasets or is empty for single dataset containers |
 | `position_field` | `String:url`<br>`String:path(null)`<br>`boolean:interleaved(true)` | position field storing one absolute position for each grid coordinate, `url` points to the data container (e.g. "/field.hdf5" or "/field.tif" and `path` points to the dataset if the container can hold multiple datasets or is empty for single dataset containers |
 | `inverse_of` | `Transformation:transformation` | inverse of a transformation |
-| `coordinates` | `number[]:list` | A list of coordinates. Length of the list must equal |
 | `sequence` | `Transformation[]:transformations` | sequence of transformations, an empty sequence is the `identity` |
 
 
