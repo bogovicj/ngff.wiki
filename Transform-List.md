@@ -49,6 +49,76 @@ What parametrization should we used?  Sensible choices
 * Euler angles
 * Tait–Bryan angles
 
+#### Displacement and position fields
+
+Displacement and position fields are not closed-form invertible. Therefore, when used to transform images, they should 
+be wrapped in an `inverse_of` transformation, for example:
+
+```json
+{
+  "type" : "inverse_of",
+  "transformation" : {
+    "type" : "displacement_field"
+    "url" : ".",
+    "path" : "dfield"
+  }
+}
+```
+
+The paths that store displacement and position fields should be valid ome-ngff datasets, with coordinate spaces defined appropriately.
+Displacement fields should have exactly one axis of `"type" : "displacements"`; ; position fields should have exactly one axis of `"type" : "positions"`. These axes should be discrete, and their lengths MUST be greater than or equal to the number of other dimensions, but SHOULD equal the number of other dimensions (see example below).
+
+The `displacement`/`position` axis type SHOULD be the first or last dimension, call it `d`
+
+* If first, `d[i]` is the displacement/position along axis `i+1`
+* If last, `d[i]` is the displacement/position along axis `i`
+* Otherwise, `d[i]` is the displacement/position along axis `i+1 if i >= d`, or `i` otherwise (NOT RECOMMENDED)
+
+These values are in the units of the axes to which they correspond (usually physical), see below.
+
+These transformations SHOULD be applied only to points / images in the space they define, see below.
+
+```json
+{
+  "name" : "dfield_space",
+  "axes" : [
+    { "name" : "d", "type" : "displacements", "unit" : "none", "discrete" : true },
+    { "name" : "x", "type" : "space", "unit" : "mm"},
+    { "name" : "y", "type" : "space", "unit" : "mm"},
+  ]
+}
+```
+
+then 
+
+* the first dimension should be of length 2.
+* `d[0]` is the displacement along the `x` axis in `"mm"`
+* `d[1]` is the displacement along the `y` axis in `"mm"`
+
+This transform SHOULD be applied on images in the space:
+
+```json
+{
+  "name" : "spatial",
+  "axes" : [
+    { "name" : "x", "type" : "space", "unit" : "mm"},
+    { "name" : "y", "type" : "space", "unit" : "mm"},
+  ]
+}
+```
+
+This transform SHOULD NOT be applied on images in any other space, e.g.: 
+
+```json
+{
+  "name" : "array",
+  "axes" : [
+    { "name" : "dim_0"},
+    { "name" : "dim_1"},
+  ]
+}
+```
+
 #### Permutation
 
 Axes may also be permuted by making a new space with permuted axes as shown below. However, making new axes identified with the permuted axes names is not possible that way. Therefore, including the `axis_permutation` type will be useful.
@@ -75,3 +145,4 @@ a permutation might be achievable by creating a new space with permuted axes:
   ]
 }
 ```
+
