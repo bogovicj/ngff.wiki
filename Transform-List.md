@@ -15,7 +15,8 @@ Types of transformations that are essential to support.
 | `position_field` | `String:url`<br>`String:path(null)` | position field storing one absolute position for each grid coordinate, `url` points to the data container (e.g. "/field.hdf5" or "/field.tif" and `path` points to the dataset if the container can hold multiple datasets or is empty for single dataset containers |
 | `inverse_of` | `Transformation:transformation` | inverse of a transformation |
 | `sequence` | `Transformation[]:transformations` | sequence of transformations, an empty sequence is the `identity` |
-
+| `bijection` | `Transformation:forward` <br> `Transformation:inverse` | explicitly provide two transforms that are each others' inverses  |
+| `axis_permutation` | `number[]:permutation` | permute the axes indexes of the input <br> the value of `permutation` must be an array of integers |
 
 
 ### Maybe have transformation types
@@ -24,7 +25,6 @@ Types of transformations that may be useful to support.
 
 | type | fields | description |
 |-|-|-|
-| `bijection` | `Transformation:forward` <br> `Transformation:inverse` | two transformations that are each others' inverses |
 | `cartesian_to_polar` |  | cartesian to polar coordinates, 2D inputs, 2D outputs |
 | `polar_to_cartesian` |  | polar to cartesian coordinates, 2D inputs, 2D outputs |
 | `cartesian_to_spherical` |  | cartesian to polar coordinates, 3D inputs, 3D outputs |
@@ -34,7 +34,6 @@ Types of transformations that may be useful to support.
 | `exp` | `number:base`| exponential |
 | `log` | `number:base`| logarithm |
 | `gamma` | `number:A` <br> `number:gamma` | the 1d transformation `y = a*x^gamma`  |
-| `permutation` | `number[]:permutation` | the value of `permutation` must be an array of integers |
 
 
 ### Details
@@ -52,7 +51,7 @@ What parametrization should we used?  Sensible choices
 
 #### Permutation
 
-`permutation` may not be necessary if this construct 
+Axes may also be permuted by making a new space with permuted axes as shown below. However, making new axes identified with the permuted axes names is not possible that way. Therefore, including the `axis_permutation` type will be useful.
 
 Given the space: 
 ```json
@@ -62,6 +61,7 @@ Given the space:
     { "name" : "y" },
     { "name" : "z" },
   ]
+}
 ```
 
 a permutation might be achievable by creating a new space with permuted axes:
@@ -73,4 +73,5 @@ a permutation might be achievable by creating a new space with permuted axes:
     { "name" : "x" },
     { "name" : "y" },
   ]
+}
 ```
