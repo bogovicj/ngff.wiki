@@ -119,6 +119,15 @@ This transform SHOULD NOT be applied on images in any other space, e.g.:
 }
 ```
 
+#### Inverse_of
+
+`inverse_of` enables us to express that a given transformation may be applied to images, but that there does not exist a corresponding
+"forward" transformation that can be applied to points.  
+
+[We define transforms between spaces as being "in the forward direction"](https://github.com/bogovicj/ngff/blob/coord-transforms/latest/transform-details.bs#L67-L71), but inverse transforms are needed for rendering transformed images. This is why many image registration methods return inverse transforms, especially when the transform is non-linear, and not closed-form invertible. In this or similar situations, the resulting transform should be wrapped in an `inverse_of`.
+
+If the forward transform is requested, implementations may either throw an error or attempt to estimate it.
+
 #### Permutation
 
 Axes may also be permuted by making a new space with permuted axes as shown below. However, making new axes identified with the permuted axes names is not possible that way. Therefore, including the `axis_permutation` type will be useful.
