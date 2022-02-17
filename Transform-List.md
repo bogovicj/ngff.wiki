@@ -1,6 +1,6 @@
 A list of transform types.
 
-### Must have transformation types
+### Must-have transformation types
 
 Types of transformations that are essential to support.
 
@@ -19,7 +19,7 @@ Types of transformations that are essential to support.
 | `axis_permutation` | `number[]:permutation` | permute the axes indexes of the input <br> the value of `permutation` must be an array of integers |
 
 
-### Maybe have transformation types
+### Maybe-have transformation types
 
 Types of transformations that may be useful to support.
 
