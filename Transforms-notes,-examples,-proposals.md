@@ -2,6 +2,8 @@
 
 ## Spaces
 
+Consider calling these "coordinate systems" instead?
+
 [Details here](https://github.com/bogovicj/ngff/blob/coord-transforms/latest/index.bs#L212-L250), in summary:
 
 * A named space is set of named axes
@@ -131,6 +133,43 @@ Brain storming some possible names for input / output spaces for transformations
 
 It could be useful to have multiple transformations between the same two spaces if one has two or more registration methods and wants to compare them. In this case, two paths could give different results. In the future, we might consider giving each transform a "weight" or "cost" to indicate how much it should be preferred during path finding. [jefferislab/BridgingRegistrations](https://github.com/jefferislab/BridgingRegistrations) does that, for example.
 
+### Thoughts with Davis
+
+Should a transformation really know about it's input and output spaces? Or should that information live "one level up"?
+
+Suppose there is a list of spaces, transforms, and a graph that explicitly holds edges, like this:
+
+```json
+{ "spaces" : [ 
+  {  "name": "A", ... },                                                                                                                               
+  {  "name": "B", ... }
+]
+},
+{
+"transforms" :[
+    {  "name": "myScale", "type": "scale", "scale" : [2, 3] },
+    {  "name": "myScale2", "type": "scale", "scale" : [1.9, 3.1] }
+]
+},
+{
+  "edges": [
+    {   
+      "input": "A",
+      "output": "B",
+      "transforms" : [ 
+        ["myScale", "myTranslation"],
+        ["myScale2", "myTranslation"]
+      ],  
+      "comments" : "this object holds the transforms whose inputs are space A and whose outputs are space B, there are two transformations"
+    }   
+  ]
+}
+
+```
+
+
+Example
+ 
 ## Composing transformations
 
 Given a set of transformations, implementations may need to compose transformations with compatible outputs / inputs.  For example, if these are given:
