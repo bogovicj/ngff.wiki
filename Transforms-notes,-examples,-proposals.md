@@ -561,7 +561,9 @@ compare to this pseudocode if using the `sequence` type:
 ```python
 (in_space,out_space) = (transform["input_space"], transform["output_space"])
 ```
+### referencing
 
+Another potential benefit of the `sequence` type is that it enables referencing a list / sequence of transformations by a single name. 
 
 ## Links
 
