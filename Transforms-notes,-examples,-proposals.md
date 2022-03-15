@@ -417,6 +417,8 @@ and we can map to the calibrated space's axes more directly:
 Should transforms always be expressed as a `List[CoordinateTransform]` or rather as a `sequence` type `CoordinateTransform` when relevant?
 [see here](https://github.com/ome/ngff/issues/101#issuecomment-1046331300)
 
+**I prefer the `sequence` type because it makes referencing sequences by name possible, and interpreting input / output spaces is clearer.** 
+
 ### Single transformation no spaces
 
 ```json
