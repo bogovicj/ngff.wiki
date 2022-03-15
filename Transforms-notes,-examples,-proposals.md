@@ -412,6 +412,157 @@ and we can map to the calibrated space's axes more directly:
 ]
 ```
 
+## Sequence type or List
+
+Should transforms always be expressed as a `List[CoordinateTransform]` or rather as a `sequence` type `CoordinateTransform` when relevant?
+[see here](https://github.com/ome/ngff/issues/101#issuecomment-1046331300)
+
+### Single transformation no spaces
+
+```json
+[ 
+  {
+    "type" : "scale",
+    "scale": [ 2, 3 ]
+  }
+]
+```
+
+vs
+
+```json
+{
+  "type" : "scale",
+  "scale": [ 2, 3 ]
+}
+```
+
+Not much of a difference.
+
+### Single transformation with spaces
+
+```json
+[
+  {
+    "type" : "scale", 
+    "scale": [ 2, 3 ],
+    "name" : "s",
+    "input_space" : "in",
+    "output_space" : "out"
+  }
+]
+```
+
+vs
+
+```json
+{
+  "type" : "scale", 
+  "scale": [ 2, 3 ],
+  "name" : "s",
+  "input_space" : "in",
+  "output_space" : "out"
+}
+```
+
+also not much of a difference, but suggestive of this difference:
+
+### Multiple transformations with spaces
+
+```json
+[
+  {
+    "type" : "scale", 
+    "scale": [ 2, 3 ],
+    "name" : "s",
+    "input_space" : "in",
+    "output_space" : "out"
+  },
+  {
+    "type" : "translation", 
+    "translation": [ -0.6, 1.2 ],
+    "name" : "t",
+    "input_space" : "in",
+    "output_space" : "out"
+  }
+]
+```
+
+vs
+
+```json
+{
+  "type" : "sequence", 
+  "transformations": [ 
+      { "type" : "scale", "scale": [ 2, 3 ], },
+      { "type" : "translation", "translation": [ -0.6, 1.2 ] }
+  ],
+  "name" : "seq",
+  "input_space" : "in",
+  "output_space" : "out"
+}
+```
+
+A concern here is that for the `List`, it's unclear how to specify the input and output spaces to be both
+unambiguous and consistent. For example, for the above List example, it is clear that the input space is "in"
+and the output space is "out". Likewise, for the `sequence` example since the outermost sequence object defines
+the spaces.
+
+The list example is awkward, because the transform sequence is "s followed by t", so one would expect 
+the `output_space` of s to match the `input_space` of t, but that is not the case.  We could instead 
+introduce some arbitrary space like this:
+
+```json
+[
+  {
+    "type" : "scale", 
+    "scale": [ 2, 3 ],
+    "name" : "s",
+    "input_space" : "in",
+    "output_space" : "tmp"
+  },
+  {
+    "type" : "translation", 
+    "translation": [ -0.6, 1.2 ],
+    "name" : "t",
+    "input_space" : "tmp",
+    "output_space" : "out"
+  }
+]
+```
+
+or just omit the intermediate spaces:
+
+```json
+[
+  {
+    "type" : "scale", 
+    "scale": [ 2, 3 ],
+    "name" : "s",
+    "input_space" : "in",
+  },
+  {
+    "type" : "translation", 
+    "translation": [ -0.6, 1.2 ],
+    "name" : "t",
+    "output_space" : "out"
+  }
+]
+```
+
+the downside of this is that it becomes a little trickier to find the input and output of the sequence. in pseudocode:
+
+```python
+(in_space,out_space) = (transforms[0]["input_space"], transforms[-1]["output_space"])
+```
+
+compare to this pseudocode if using the `sequence` type:
+
+```python
+(in_space,out_space) = (transform["input_space"], transform["output_space"])
+```
+
+
 ## Links
 
 * [Stories / use cases](https://github.com/ome/ngff/issues/84)
