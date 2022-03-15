@@ -497,7 +497,7 @@ vs
       { "type" : "scale", "scale": [ 2, 3 ], },
       { "type" : "translation", "translation": [ -0.6, 1.2 ] }
   ],
-  "name" : "seq",
+  "name" : "t after s",
   "input_space" : "in",
   "output_space" : "out"
 }
