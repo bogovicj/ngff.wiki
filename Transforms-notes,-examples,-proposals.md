@@ -646,6 +646,54 @@ This is worse, because I, the developer need to know:
 
 Here, I need to keep track of six things vs two for the above, better API.
 
+
+### Registration Graph
+
+A very useful feature is the ability to know whether a coordinateTransformation can be composed (applied before
+or after) another. I can think of two reasonable definitions of composability:
+Transform B can be applied after transform A if 
+
+1) the number of input dimensions of B equals the number of output dimensions of A.
+2) the input coordinate system of B equals the output coordinate system of A.
+
+Definition 2 is clearly more restrictive than definition 1, though I find the constraints of definition 2 very
+useful, and will explain why below. My suggestions are that implementations
+
+* Throw an error when (1) is violated.
+* Throw a warning when (2) is violated.
+
+#### be less restrictive?
+
+**I feel the downsides outweigh the benefits at time, and therefore prefer being explicit and more restrictive.**
+
+There are less restrictive definitions of composability we should consider.
+Transform B can be applied after transform A if:
+
+3) the number of input dimensions of B is less than or equal the number of output dimensions of A.
+4) the input coordinate system of B is a subset of the output coordinate system of A.
+
+Being less restrictive has the benefit of expressing some kinds of transformations more concisely - 
+specifically transformations on subsets of axes. It comes with the downside of being less explicit,
+and of requiring some assumptions to work consistently. These assumptions would need to be implemented,
+making software more complex. They would also need to be known to and understood by the community,
+making the readability of the specification potentially more complex.
+
+If there is disagreement, I can outline the assumptions and behavior I would expect from a less
+restrictive specification and implementation.
+
+
+#### what keeps track?
+
+In the current specification, `coordinateTransformation` objects themselves know their input and output spaces.
+An alternative would be for some other parent (graph?) object to track input and output spaces rather than for
+the transformations. 
+
+A benefit of that approach would be that transformations could be more easily "reused"
+with different sets of inputs / outputs. A possible downside is that it would require using
+and implementing a new kind of object.
+
+This is something I'll have to investigate.
+
 ## Links
 
 * [Stories / use cases](https://github.com/ome/ngff/issues/84)
