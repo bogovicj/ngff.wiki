@@ -567,6 +567,85 @@ compare to this pseudocode if using the `sequence` type:
 
 Another potential benefit of the `sequence` type is that it enables referencing a list / sequence of transformations by a single name. 
 
+## Registration, transforms, and graphs
+
+Aside from simple array-to-physical and image-to-world coordinate transforms, image registration may be the next most common and important
+use case for coordinate transformations. See [User stories #11](https://github.com/ome/ngff/issues/84).
+
+Transformations that result from image registration are directional relationships between images, or more precisely, between coordinate systems. Metadata should track these relationships. Users / developers **SHOULD NOT** have to track those relationships.
+
+As a user, I want to be able to easily show / analyze a volume an any relevant coordinate system.
+* as a "raw" array
+* in it's own physical coordinate system
+* in some "world" coordinate system
+* in some other image's coordinate system (after registration)
+
+As a developer, I want to make the above easy to implement i.e. to have a nice API.
+
+### What is a nice API?
+
+I like this api:
+
+```
+# load points
+emPts = ngff.loadPoints( "/em/points" );
+rawPts = ngff.loadPoints( "/raw/points" );
+
+# load images
+rawImage = ngff.loadImage( "/volumes/raw" )
+emImage = ngff.loadImage( "/volumes/em" )
+
+transformations = omeZarr.loadTransformations( "/registration" );
+
+emPtsOnRawImage = transformations.transformPoints( emPts, destination_space="raw" );
+rawPtsOnEmImage = transformations.transformPoints( rawPts, destination_space="em" );
+
+rawImageToEm = transformations.transformImage( rawImage, destination_space="em" )
+emImageToRaw = transformations.transformImage( emImage, destination_space="raw" )
+```
+
+This is nice, because I, the developer need to know:
+1) The thing I'm transforming 
+2) The coordinate system I want to transform it to
+3) Where the set of transformations are stored
+
+### This API is reasonable but worse
+
+```
+atlasPts = ngff.loadPoints( "/atlas/points" );
+rawPts = ngff.loadPoints( "/raw/points" );
+
+rawImage = ngff.loadImage( "/volumes/raw" )
+emImage = ngff.loadImage( "/volumes/em" )
+
+# load four different transformations and name them
+em2atlas = omeZarr.loadTransformations( "/registration/em-to-atlas", inverse = False );
+atlas2em = omeZarr.loadTransformations( "/registration/atlas-to-em", inverse = True );
+raw2atlas = omeZarr.loadTransformations( "/registration/raw-to-atlas", inverse = False );
+atlas2raw = omeZarr.loadTransformations( "/registration/atlas-to-raw", inverse = True );
+
+# transform the points with the appropriate sequence of transformations
+rawPtsOnEmImage = omeZarr.transformPoints( rawPts, [ raw2atlas, atlas2em ]);
+emPtsOnRawImage = omeZarr.transformPoints( atlasPts, [ em2atlas, atlas2raw ]);
+
+# transform the images with the appropriate sequence of transformations
+# the below is not a typo, the inverse transformation is usually / almost always used to transform images
+rawImageToEm = omeZarr.transformImage( rawImage, [em2atlas, atlas2raw]);
+emImageToRaw = omeZarr.transformImage( emImage, [raw2atlas, atlas2em]);
+```
+
+This is worse, because I, the developer need to know:
+
+1) The thing I'm transforming 
+2) The coordinate system I want to transform it to
+3) The coordinate system of the thing I'm transforming (images or points)
+4) Which transformation or transformations move points between those coordinate systems
+5) where that transformation is stored
+6) the direction of each transform in the sequence
+7) that transforming images vs points requires different directions of transformations
+
+Here, I need to keep track of six things vs two for the above, better API.
+
 ## Links
 
 * [Stories / use cases](https://github.com/ome/ngff/issues/84)
