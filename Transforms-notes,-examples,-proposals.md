@@ -384,6 +384,13 @@ Next, transforms hold the information we need:
   "scale" : [99],
   "input_axes" : ["raw-t"], 
   "output_axes": ["t"]},
+},
+{ 
+  "name": "channel-id", 
+  "type": "identity", 
+  "input_axes" : ["raw-c"], 
+  "output_axes": ["c"]
+}
 ]
 ```
 
@@ -408,9 +415,55 @@ and we can map to the calibrated space's axes more directly:
   "scale" : [99],
   "input_axes" : ["dim_4"], 
   "output_axes": ["t"]
+},
+{ 
+  "name": "channel", 
+  "type": "identity", 
+  "input_axes" : ["dim_0"], 
+  "output_axes": ["c"]
 }
 ]
 ```
+
+### Option E
+
+"Top-level" transformations must work on spaces, not axes. Add a new tranformation type that
+works dimension-wise.  Call it `type: stack`.
+
+```json
+{
+    "name" : "all-dimensions",
+    "type" : "stack",
+    "input_space" : "",
+    "output_space" : "cxyzt",
+    "transformations" : [
+        { 
+          "name": "spatial-resolution",
+          "type": "scale", 
+          "scale" : [2, 3, 4], 
+          "input_axes": ["dim_1", "dim_2", "dim_3"],
+          "output_axes": ["z", "y", "x"]
+        },
+        { 
+          "name": "temporal-resolution", 
+          "type": "scale", 
+          "scale" : [99],
+          "input_axes" : ["dim_4"], 
+          "output_axes": ["t"]
+        },
+        { 
+          "name": "channel", 
+          "type": "identity", 
+          "input_axes" : ["dim_0"], 
+          "output_axes": ["c"]
+        }
+    ]
+}
+```
+
+The order of the list list of transformations does not matter.  An output axis label MUST appear at most once in 
+the list of transformations.
+
 
 ## Sequence type or List
 
