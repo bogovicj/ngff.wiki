@@ -694,6 +694,305 @@ and implementing a new kind of object.
 
 This is something I'll have to investigate.
 
+Below are three examples in the context of lens correction.  Idea 1 is
+bad. Idea 2 is explicit, but verbose - it repeats itself. Idea 3 uses
+a separate graph object to separate what the transform does from its
+start and end points.
+
+<details>
+
+<summary> Idea 1: duplicate use of spaces, I don't like this</summary>
+
+</details>
+
+```json
+{
+  "conclusion" : "I don't like this because of the 'collision' of spaces",
+  "comments" : "one lens-corrected space, that every dataset goes into, and every dataset comes out of",
+
+  "spaces": [
+    { "name": "tile-0", "comment" : "default axes" },
+    { "name": "tile-1", "comment" : "default axes" },
+    { "name": "tile-2", "comment" : "default axes" },
+    { "name": "tile-3", "comment" : "default axes" },
+    {
+      "name": "lens-corrected",
+      "axes": [
+        { "type": "space", "label": "corrected.x", "unit": "pixel", "discrete": false },
+        { "type": "space", "label": "corrected.y", "unit": "pixel", "discrete": false },
+        { "type": "space", "label": "corrected.z", "unit": "pixel", "discrete": false }
+      ]
+    },
+    {
+      "name": "stitched",
+      "axes": [
+        { "type": "space", "label": "stitched.x", "unit": "pixel", "discrete": false },
+        { "type": "space", "label": "stitched.y", "unit": "pixel", "discrete": false },
+        { "type": "space", "label": "stitched.z", "unit": "pixel", "discrete": false }
+      ]
+    }
+  ],
+  "transformations" : [
+    {
+      "comments" : "note the empty input space - important because it will be applied to all tiles",
+
+      "name": "lens-correction",
+      "transform": { "path": "/lensStitchPipeline/lenscorrected/transform", "type": "displacement_field" },
+      "type": "inverse_of",
+      "input_space": "",
+      "input_space": "lens-corrected"
+    },
+    {
+      "name": "tile-0-stitch",
+      "type": "translation",
+      "translation": [ -48.5, -48.5, 0.5 ],
+      "input_space": "lens-corrected",
+      "output_space": "stitched"
+    },
+    {
+      "name": "tile-1-stitch",
+      "type": "translation",
+      "translation": [ -48.5, 49.5, 0.5 ],
+      "input_space": "lens-corrected",
+      "output_space": "stitched"
+    },
+    {
+      "name": "tile-2-stitch",
+      "type": "translation",
+      "translation": [ 49.5, -48.5, 0.5 ],
+      "input_space": "lens-corrected",
+      "output_space": "stitched"
+    },
+    {
+      "name": "tile-3-stitch",
+      "type": "translation",
+      "translation": [ 49.5, 49.5, 0.5 ],
+      "input_space": "lens-corrected",
+      "output_space": "stitched"
+    }
+  ]
+}
+
+
+```
+
+<details>
+
+<summary> Idea 2: explicit and verbose </summary>
+
+```json
+{
+  "conclusion" : "This is better than idea 1, is the most explicit, but very verbose",
+  "comments" : "four lens-corrected spaces, four (duplicate) lens correction transforms",
+
+  "spaces": [
+    { "name": "tile-0", "comment" : "default axes" },
+    { "name": "tile-1", "comment" : "default axes" },
+    { "name": "tile-2", "comment" : "default axes" },
+    { "name": "tile-3", "comment" : "default axes" },
+    {
+      "name": "lens-corrected-0",
+      "axes": [
+        { "type": "space", "label": "x", "unit": "pixel", "discrete": false },
+        { "type": "space", "label": "y", "unit": "pixel", "discrete": false },
+        { "type": "space", "label": "z", "unit": "pixel", "discrete": false }
+      ]
+    },
+    {
+      "name": "lens-corrected-1",
+      "axes": [
+        { "type": "space", "label": "x", "unit": "pixel", "discrete": false },
+        { "type": "space", "label": "y", "unit": "pixel", "discrete": false },
+        { "type": "space", "label": "z", "unit": "pixel", "discrete": false }
+      ]
+    },
+    {
+      "name": "lens-corrected-2",
+      "axes": [
+        { "type": "space", "label": "x", "unit": "pixel", "discrete": false },
+        { "type": "space", "label": "y", "unit": "pixel", "discrete": false },
+        { "type": "space", "label": "z", "unit": "pixel", "discrete": false }
+      ]
+    },
+    {
+      "name": "lens-corrected-3",
+      "axes": [
+        { "type": "space", "label": "x", "unit": "pixel", "discrete": false },
+        { "type": "space", "label": "y", "unit": "pixel", "discrete": false },
+        { "type": "space", "label": "z", "unit": "pixel", "discrete": false }
+      ]
+    },
+    {
+      "name": "stitched",
+      "axes": [
+        { "type": "space", "label": "x", "unit": "pixel", "discrete": false },
+        { "type": "space", "label": "y", "unit": "pixel", "discrete": false },
+        { "type": "space", "label": "z", "unit": "pixel", "discrete": false }
+      ]
+    }
+  ],
+  "transformations" : [
+    {
+      "comments" : "note this is repeated 4x with different input spaces",
+
+      "name": "lens-correction-0",
+      "transform": { "path": "/lensStitchPipeline/lenscorrected/transform", "type": "displacement_field" },
+      "type": "inverse_of",
+      "input_space": "/raw/tile-0",
+      "output_space": "lens-corrected-0"
+    },
+    {
+      "comments" : "note this is repeated 4x with different input spaces",
+
+      "name": "lens-correction-1",
+      "transform": { "path": "/lensStitchPipeline/lenscorrected/transform", "type": "displacement_field" },
+      "type": "inverse_of",
+      "input_space": "/raw/tile-1",
+      "output_space": "lens-corrected-1"
+    },
+    {
+      "comments" : "note this is repeated 4x with different input spaces",
+
+      "name": "lens-correction-2",
+      "transform": { "path": "/lensStitchPipeline/lenscorrected/transform", "type": "displacement_field" },
+      "type": "inverse_of",
+      "input_space": "/raw/tile-2",
+      "output_space": "lens-corrected-2"
+    },
+    {
+      "comments" : "note this is repeated 4x with different input spaces",
+
+      "name": "lens-correction-3",
+      "transform": { "path": "/lensStitchPipeline/lenscorrected/transform", "type": "displacement_field" },
+      "type": "inverse_of",
+      "input_space": "/raw/tile-3",
+      "output_space": "lens-corrected-3"
+    },
+    {
+      "name": "tile-0-stitch",
+      "type": "translation",
+      "translation": [ -50, -50, 0 ],
+      "input_space": "lens-corrected-0",
+      "output_space": "stitched"
+    },
+    {
+      "name": "tile-1-stitch",
+      "type": "translation",
+      "translation": [ -50, 50, 0],
+      "input_space": "lens-corrected-1",
+      "output_space": "stitched"
+    },
+    {
+      "name": "tile-2-stitch",
+      "type": "translation",
+      "translation": [ 50, -50, 0 ],
+      "input_space": "lens-corrected-2",
+      "output_space": "stitched"
+    },
+    {
+      "name": "tile-3-stitch",
+      "type": "translation",
+      "translation": [ 50, 50, 0 ],
+      "input_space": "lens-corrected-3",
+      "output_space": "stitched"
+    }
+  ]
+}
+
+```
+
+</details>
+
+<details>
+
+<summary> Idea 3: separate transformations and graph</summary>
+
+```json
+{
+  "conclusion" : "This is interesting. Is adding a new type of object worth not repeating yourself?",
+  "comments" : "reuse transform objects in a separate graph structure",
+
+  "transformations" : [
+    {
+      "comments" : "all of these are referenced below"
+    },
+    {
+      "name": "lens-correction",
+      "transform": { "path": "/lensStitchPipeline/lenscorrected/transform", "type": "displacement_field" },
+      "type": "inverse_of"
+    },
+    { "name": "tile-0-stitch", "type": "translation", "translation": [ -50, -50, 0 ] },
+    { "name": "tile-1-stitch", "type": "translation", "translation": [ -50,  50, 0 ] },
+    { "name": "tile-2-stitch", "type": "translation", "translation": [  50, -50, 0 ] },
+    { "name": "tile-3-stitch", "type": "translation", "translation": [  50,  50, 0 ] }
+  ],
+  "graph" : {
+
+      "comment" : "notice the first four edges all reference the same transform, but use it for different input / output spaces",
+
+      "edges" : [
+        { "name": "lens-correct", "input_space" : "/raw/tile-0", "output_space": "lens-corrected-0" },
+        { "name": "lens-correct", "input_space" : "/raw/tile-1", "output_space": "lens-corrected-1" },
+        { "name": "lens-correct", "input_space" : "/raw/tile-2", "output_space": "lens-corrected-2" },
+        { "name": "lens-correct", "input_space" : "/raw/tile-3", "output_space": "lens-corrected-3" },
+        { "name": "tile-0-stitch", "input_space": "lens-corrected-0", "output_space": "stitched" },
+        { "name": "tile-1-stitch", "input_space": "lens-corrected-1", "output_space": "stitched" },
+        { "name": "tile-2-stitch", "input_space": "lens-corrected-2", "output_space": "stitched" },
+        { "name": "tile-3-stitch", "input_space": "lens-corrected-3", "output_space": "stitched" }
+      ],
+
+      "spaces": [
+        { "name": "/raw/tile-0", "comment" : "default axes, won't usually be explicitly defined" },
+        { "name": "/raw/tile-1", "comment" : "default axes, won't usually be explicitly defined" },
+        { "name": "/raw/tile-2", "comment" : "default axes, won't usually be explicitly defined" },
+        { "name": "/raw/tile-3", "comment" : "default axes, won't usually be explicitly defined" },
+        {
+          "name": "lens-corrected-0",
+          "axes": [
+            { "type": "space", "label": "x", "unit": "pixel", "discrete": false },
+            { "type": "space", "label": "y", "unit": "pixel", "discrete": false },
+            { "type": "space", "label": "z", "unit": "pixel", "discrete": false }
+          ]
+        },
+        {
+          "name": "lens-corrected-1",
+          "axes": [
+            { "type": "space", "label": "x", "unit": "pixel", "discrete": false },
+            { "type": "space", "label": "y", "unit": "pixel", "discrete": false },
+            { "type": "space", "label": "z", "unit": "pixel", "discrete": false }
+          ]
+        },
+        {
+          "name": "lens-corrected-2",
+          "axes": [
+            { "type": "space", "label": "x", "unit": "pixel", "discrete": false },
+            { "type": "space", "label": "y", "unit": "pixel", "discrete": false },
+            { "type": "space", "label": "z", "unit": "pixel", "discrete": false }
+          ]
+        },
+        {
+          "name": "lens-corrected-3",
+          "axes": [
+            { "type": "space", "label": "x", "unit": "pixel", "discrete": false },
+            { "type": "space", "label": "y", "unit": "pixel", "discrete": false },
+            { "type": "space", "label": "z", "unit": "pixel", "discrete": false }
+          ]
+        },
+        {
+          "name": "stitched",
+          "axes": [
+            { "type": "space", "label": "x", "unit": "pixel", "discrete": false },
+            { "type": "space", "label": "y", "unit": "pixel", "discrete": false },
+            { "type": "space", "label": "z", "unit": "pixel", "discrete": false }
+          ]
+        }
+      ]
+  }
+}
+```
+
+</details>
+
 ## Links
 
 * [Stories / use cases](https://github.com/ome/ngff/issues/84)
