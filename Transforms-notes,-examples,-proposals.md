@@ -701,7 +701,7 @@ start and end points.
 
 <details>
 
-<summary> **Idea 1: duplicate use of spaces, I don't like this**</summary>
+<summary><b>Idea 1: duplicate use of spaces, I don't like this</b></summary>
 
 ```json
 {
@@ -776,7 +776,7 @@ start and end points.
 
 <details>
 
-<summary>**Idea 2: explicit and verbose**</summary>
+<summary><b>Idea 2: explicit and verbose</b></summary>
 
 ```json
 {
@@ -903,7 +903,7 @@ start and end points.
 
 <details>
 
-<summary>**Idea 3: separate transformations and graph**</summary>
+<summary><b>Idea 3: separate transformations and graph</b></summary>
 
 ```json
 {
