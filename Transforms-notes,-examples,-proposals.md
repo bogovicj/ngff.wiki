@@ -442,7 +442,7 @@ works dimension-wise.  Call it `type: stack`.
           "type": "scale", 
           "scale" : [2, 3, 4], 
           "input_axes": ["dim_1", "dim_2", "dim_3"],
-          "output_axes": ["z", "y", "x"]
+          "output_axes": ["x", "y", "z"]
         },
         { 
           "name": "temporal-resolution", 
