@@ -44,7 +44,7 @@ A transformation that describes the relationship of a crop or cutout to a whole.
 
 Assume two 3D datasets exist, one called "volume" (the whole image) and "crop", a subset of volume.
 Note the input space of the transform "to_crop_micrometers" refers to the default array-space, and as such,
-the inputSpace field may be omitted if this metadata appears in the attributes of "crop"
+the `inputSpace` field may be omitted if this metadata appears in the attributes of "crop"
 
 ```json
 "spaces" : [
@@ -105,8 +105,8 @@ In example 1 above, the crop translation is given in physical units. It is possi
     "name": "crop_offset",
     "type": "translation",
     "scale" : [10, 10, 10],
-    "input_space" : "crop",
-    "output_space" : "volume"
+    "inputSpace" : "crop",
+    "outputSpace" : "volume"
   },
   {
     "name": "to_micrometers",
@@ -128,34 +128,38 @@ A transformation that represents an image being registered to another image.
 The examples below will assume the "volume" dataset as in [native-resolution](#native-resolution), and a "target" dataset with this metadata:
 
 ```json
-"space" : {
-  "name" : "target_micrometers",
-  "axes" : [
-    {"name": "tgt-z", "type": "space", "unit": "micrometer"},
-    {"name": "tgt-y", "type": "space", "unit": "micrometer"},
-    {"name": "tgt-x", "type": "space", "unit": "micrometer"}
-  ]
-},
-"transformations": [{
-  "name": "to_tgt_um",
-  "type": "scale",
-  "scale" : [1.1, 1.1, 1.1],
-  "input_space" : "",
-  "output_space" : "target_micrometers"
-}]
+"spaces" : [
+  {
+    "name" : "target_micrometers",
+    "axes" : [
+      {"name": "tgt-z", "type": "space", "unit": "micrometer"},
+      {"name": "tgt-y", "type": "space", "unit": "micrometer"},
+      {"name": "tgt-x", "type": "space", "unit": "micrometer"}
+    ]
+  }
+],
+"transformations": [
+  {
+    "name": "to_target_micrometers",
+    "type": "scale",
+    "scale" : [1.1, 1.1, 1.1],
+    "inputSpace" : "target",
+    "outputSpace" : "target_micrometers"
+  }
+]
 ```
 
 ## affine example
 
-An affine registration from volume to target is simply a tranformation between the two spaces:
+An affine registration from volume to target is simply a transformation between the two spaces:
 
 ```json
 {
   "name": "volume-to-target",
   "type": "affine",
   "affine" : [1.1, 0.2, 0.3, 40,   0.5, 1.6, 0.7, 80,  0.9, 0.10, 1.11, 120],
-  "input_space" : "volume_micrometers",
-  "output_space" : "target_micrometers"
+  "inputSpace" : "volume_micrometers",
+  "outputSpace" : "target_micrometers"
 }
 ```
 
@@ -163,4 +167,5 @@ Given this and the prerequisite transforms, a user / algorithm  / viewer can cor
 1) "raw" pixel coordinates
 2) "native physical" coordinates in micrometers
 3) the physical coordinate space of the "target"
-4) the pixel coordinate space of the "target" (using the inverse of `to_tgt_um` transform)
+4) the pixel coordinate space of the "target" (using the inverse of `to_target_micrometers` transform)
+
