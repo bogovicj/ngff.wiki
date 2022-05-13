@@ -102,18 +102,18 @@ In example 1 above, the crop translation is given in physical units. It is possi
 ],
 "transformations": [
   {
-    "name": "to_micrometers",
-    "type": "scale",
-    "scale" : [1.1, 2.2, 3.3],
-    "inputSpace" : "volume",
-    "outputSpace" : "volume_micrometers"
-  },
-  {
     "name": "crop_offset",
     "type": "translation",
     "scale" : [10, 10, 10],
     "input_space" : "crop",
     "output_space" : "volume"
+  },
+  {
+    "name": "to_micrometers",
+    "type": "scale",
+    "scale" : [1.1, 2.2, 3.3],
+    "inputSpace" : "volume",
+    "outputSpace" : "volume_micrometers"
   }
 ]
 ```
