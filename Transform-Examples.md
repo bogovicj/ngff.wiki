@@ -43,6 +43,8 @@ A transformation that describes the relationship of a crop or cutout to a whole.
 ### crop example 1
 
 Assume two 3D datasets exist, one called "volume" (the whole image) and "crop", a subset of volume.
+Note the input space of the transform "to_crop_micrometers" refers to the default array-space, and as such,
+the inputSpace field may be omitted if this metadata appears in the attributes of "crop"
 
 ```json
 "spaces" : [
@@ -67,14 +69,14 @@ Assume two 3D datasets exist, one called "volume" (the whole image) and "crop", 
   {
     "name": "to_crop_micrometers",
     "type": "scale",
-    "scale" : [3.3, 2.2, 1.1],
+    "scale" : [1.1, 2.2, 3.3],
     "inputSpace" : "crop",
     "outputSpace" : "crop_micrometers"
   },
   {
     "name": "crop_um",
     "type": "translation",
-    "scale" : [33, 22, 11],
+    "scale" : [11, 22, 33],
     "inputSpace" : "crop_micrometers",
     "outputSpace" : "volume_micrometers"
   }
@@ -88,29 +90,31 @@ To correctly display the crop in the original "volume" space, we need a sequence
 In example 1 above, the crop translation is given in physical units. It is possible specify the offset in pixel units, like this:
 
 ```json
-"space" : {
-  "name" : "crop_pixels",
-  "axes" : [
-    {"name": "crop-i", "discrete" : true },
-    {"name": "crop-j", "discrete" : true },
-    {"name": "crop-k", "discrete" : true },
-  ]
-},
+"spaces" : [
+  {
+    "name" : "volume_micrometers",
+    "axes" : [
+      {"name": "x", "type": "space", "unit": "micrometer"},
+      {"name": "y", "type": "space", "unit": "micrometer"},
+      {"name": "z", "type": "space", "unit": "micrometer"}
+    ]
+  }
+],
 "transformations": [
-{
-  "name": "crop_to_micrometers",
-  "type": "scale",
-  "scale" : [3.3, 2.2, 1.1],
-  "input_space" : "crop_px",
-  "output_space" : "volume"
-},
-{
-  "name": "crop_offset",
-  "type": "translation",
-  "scale" : [10, 10, 10],
-  "input_space" : "",
-  "output_space" : "crop_px"
-}
+  {
+    "name": "to_micrometers",
+    "type": "scale",
+    "scale" : [1.1, 2.2, 3.3],
+    "inputSpace" : "volume",
+    "outputSpace" : "volume_micrometers"
+  },
+  {
+    "name": "crop_offset",
+    "type": "translation",
+    "scale" : [10, 10, 10],
+    "input_space" : "crop",
+    "output_space" : "volume"
+  }
 ]
 ```
 Just as above, we want a sequence transforms that take the dataset from "array space" to "volume" space.  In this case, that path is `"" -> crop_px -> volume`, so the the sequence of transforms is would be `["crop_offset", "crop_to_micrometers"]`
