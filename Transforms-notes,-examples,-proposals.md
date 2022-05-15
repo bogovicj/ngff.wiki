@@ -325,6 +325,184 @@ To be extra concise, I like the idea of giving an array of input / output axis n
 
 If invertibility / transform paths are not a concern, it also enables re-using transformations. TODO explain how to do this with [the affine registration example](https://github.com/bogovicj/ngff/wiki/Transform-Examples#affine-registration).
 
+Assume two spaces:
+
+```json
+{
+  "name" : "input",
+  "axes" : [
+    {"name" : "i", "type" : "space", "unit" : "nanometer"},
+    {"name" : "j", "type" : "space", "unit" : "nanometer"}
+  ]
+},
+{
+  "name" : "output",
+  "axes" : [
+    {"name" : "x", "type" : "space", "unit" : "nanometer"},
+    {"name" : "y", "type" : "space", "unit" : "nanometer"}
+  ]
+}
+```
+
+### Most explicit
+
+Wrap in an object that declares input and output space.
+Require that all axes in the `outputSpace` appear in exactly one of the `outputAxes` lists.
+Require that every axis that appears in the `inputAxes` appears in the `inputSpace`
+
+```json
+"coordinateTransformations" : [
+  {
+    "type" : "dimensionWise",
+    "transformations" : [
+      { "type" : "coordinateField", "path" : "coordinates", "inputAxes" : ["i"], "outputAxes" : ["x"] },
+      { "type" : "scale", "scale" : [2.5], "inputAxes" : ["j"], "outputAxes" : ["y"] },
+    ]
+    "inputSpace" : "input",
+    "outputSpace" : "output"
+  }
+]
+```
+
+### Implicit
+
+Transformations on subset of axes may be listed on their own.
+Implementations are responsible for inferring that a transformation between 
+the input and output space exists from the set of input and output axes across all 
+listed transformations.
+
+```json
+"coordinateTransformations" : [
+  { "type" : "coordinateField", "path" : "coordinates", "inputAxes" : ["i"], "outputAxes" : ["x"] },
+  { "type" : "scale", "scale" : [2.5], "inputAxes" : ["j"], "outputAxes" : ["y"] },
+]
+```
+
+### Shorthands for identity
+
+If some axes are directly mapped to others, the explicit way to express this is with the `identity` transformation.
+For example, to map `j` to `y`:
+
+```json
+"coordinateTransformations" : [
+  {
+    "type" : "dimensionWise",
+    "transformations" : [
+      { "type" : "coordinateField", "path" : "coordinates", "inputAxes" : ["i"], "outputAxes" : ["x"] },
+      { "type" : "identity", "inputAxes" : ["j"], "outputAxes" : ["y"] },
+    ],
+    "inputSpace" : "input",
+    "outputSpace" : "output"
+  }
+]
+```
+
+If we do not require that axes names be unique across all spaces, we could omit
+the `identity` from the transformation by using the same axis name in the input and output space.
+
+```json
+"space" : [
+  {
+    "name" : "input",
+    "axes" : [
+      {"name" : "i", "type" : "space", "unit" : "nanometer"},
+      {"name" : "j", "type" : "space", "unit" : "nanometer"}
+    ]
+  },
+  {
+    "name" : "output",
+    "axes" : [
+      {"name" : "x", "type" : "space", "unit" : "nanometer"},
+      {"name" : "j", "type" : "space", "unit" : "nanometer"}
+    ]
+  }
+],
+"coordinateTransformations" : [
+  {
+    "type" : "dimensionWise",
+    "transformations" : [
+      { "type" : "coordinateField", "path" : "coordinates", "inputAxes" : ["i"], "outputAxes" : ["x"] },
+    ],
+    "inputSpace" : "input",
+    "outputSpace" : "output"
+  }
+]
+```
+
+Even with shared axis names, non-identity transformations could still be allowed since it's clear that every 
+axis name in `inputAxes` refer to the input space, and likewise for the output space.
+
+```json
+"coordinateTransformations" : [
+  {
+    "type" : "dimensionWise",
+    "transformations" : [
+      { "type" : "coordinateField", "path" : "coordinates", "inputAxes" : ["i"], "outputAxes" : ["x"] },
+      { "type" : "scale", "scale" : [2.5], "inputAxes" : ["j"], "outputAxes" : ["j"] },
+    ],
+    "inputSpace" : "input",
+    "outputSpace" : "output"
+  }
+]
+```
+
+This only works because the enclosing object is clear about input and output
+space. Without it it would not be clear which space is the input and which is
+the output.  For example, this transform could be mapping from either "input"
+to "output", or "output" to "input".
+
+```json
+"coordinateTransformations" : [
+  { "type" : "scale", "scale" : [2.5], "inputAxes" : ["j"], "outputAxes" : ["j"] },
+]
+```
+
+Therefore, if we want to allow the same axis names to be used for different spaces,
+I recommend wrapping transforms on subspaces in an object.
+
+
+### Another heuristic
+
+We could consider other heuristics for determining how to map axes through the identity when not explicit.
+For example:
+
+```json
+"space" : [
+  {
+    "name" : "input",
+    "axes" : [
+      {"name" : "i", "type" : "space", "unit" : "nanometer"},
+      {"name" : "j", "type" : "space", "unit" : "nanometer"}
+      {"name" : "k", "type" : "space", "unit" : "nanometer"}
+    ]
+  },
+  {
+    "name" : "output",
+    "axes" : [
+      {"name" : "x", "type" : "space", "unit" : "nanometer"},
+      {"name" : "y", "type" : "space", "unit" : "nanometer"}
+      {"name" : "z", "type" : "space", "unit" : "nanometer"}
+    ]
+  }
+],
+"coordinateTransformations" : [
+  {
+    "type" : "dimensionWise",
+    "transformations" : [
+      { "type" : "coordinateField", "path" : "coordinates", "inputAxes" : ["j"], "outputAxes" : ["x"] },
+    ],
+    "inputSpace" : "input",
+    "outputSpace" : "output"
+  }
+]
+```
+
+Here, The `x` axis comes from the `j` axis, but it is not clear what to do for `y` or `z`.
+We could map inputs to outputs in the order they appear - in this case
+`y = i`, and `z = k`.  But this feels fragile, and I'd prefer something explicit.
+
+
+
 
 ### Option A
 
