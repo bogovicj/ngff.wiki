@@ -298,47 +298,8 @@ To be extra concise, I like the idea of giving an array of input / output axis n
 
 If invertibility / transform paths are not a concern, it also enables re-using transformations. TODO explain how to do this with [the affine registration example](https://github.com/bogovicj/ngff/wiki/Transform-Examples#affine-registration).
 
+
 ### Option A
-
-Attach a transform to a dataset. When a transform is given as part of a space it is assumed to have inputs of "array space",
-and outputs 
-
-```json
-{ "name" : "calibrated"
-  "axes" : [
-    {"name": "c", "type" : "channel", "discrete" : true },
-    {"name": "z", "type": "space", "unit": "micrometer"},
-    {"name": "y", "type": "space", "unit": "micrometer"},
-    {"name": "x", "type": "space", "unit": "micrometer"},
-    {"name": "t", "type": "time", "unit": "second"},
- ],
- "transform" : {
-    "type" : "scale",
-    "scale" : [ 1, 2, 3, 4, 99],
- }
-}
-```
-
-### Option B
-
-Shorthand for the above - maybe scaling (and translating?) individual axes is so
-fundamental that a shorthand is worth it.
-
-```json
-{ "name" : "calibrated"
-  "axes" : [
-    {"name": "c", "discrete" : true },
-    {"name": "z", "type": "space", "unit": "micrometer", "scale" : 2 },
-    {"name": "y", "type": "space", "unit": "micrometer", "scale" : 3 },
-    {"name": "x", "type": "space", "unit": "micrometer", "scale" : 4 },
-    {"name": "t", "type": "time", "unit": "second", "scale" : 99},
- ]
-}
-```
-
-### Option C
-
-Options C and D are more verbose (more explicit?) methods that are valid.
 
 Transformations can take an array axis names instead of a space name.
 
@@ -394,7 +355,7 @@ Next, transforms hold the information we need:
 ]
 ```
 
-### Option D
+### Option B
 
 Can be more concise if we allow implicit names for the array space.
 if the ith axis of an array has name `"dim_i"` then the "raw" space is unnecessary
@@ -425,15 +386,15 @@ and we can map to the calibrated space's axes more directly:
 ]
 ```
 
-### Option E
+### Option C
 
 "Top-level" transformations must work on spaces, not axes. Add a new tranformation type that
-works dimension-wise.  Call it `type: stack`.
+works dimension-wise.  Call it `type: dimensionWise`.
 
 ```json
 {
     "name" : "all-dimensions",
-    "type" : "stack",
+    "type" : "dimensionWise",
     "input_space" : "",
     "output_space" : "cxyzt",
     "transformations" : [
@@ -463,6 +424,48 @@ works dimension-wise.  Call it `type: stack`.
 
 The order of the list list of transformations does not matter.  An output axis label MUST appear at most once in 
 the list of transformations.
+
+### Option Z
+
+OUTDATED - transforms are assumed to have inputs in array space in `inputSpace` is null, empty, or not provided.
+
+Attach a transform to a dataset. When a transform is given as part of a space it is assumed to have inputs of "array space",
+and outputs 
+
+```json
+{ "name" : "calibrated"
+  "axes" : [
+    {"name": "c", "type" : "channel", "discrete" : true },
+    {"name": "z", "type": "space", "unit": "micrometer"},
+    {"name": "y", "type": "space", "unit": "micrometer"},
+    {"name": "x", "type": "space", "unit": "micrometer"},
+    {"name": "t", "type": "time", "unit": "second"},
+ ],
+ "transform" : {
+    "type" : "scale",
+    "scale" : [ 1, 2, 3, 4, 99],
+ }
+}
+```
+
+### Option ZZ
+
+OUTDATED - Transforms are separate from spaces.
+
+Shorthand for the above - maybe scaling (and translating?) individual axes is so
+fundamental that a shorthand is worth it.
+
+```json
+{ "name" : "calibrated"
+  "axes" : [
+    {"name": "c", "discrete" : true },
+    {"name": "z", "type": "space", "unit": "micrometer", "scale" : 2 },
+    {"name": "y", "type": "space", "unit": "micrometer", "scale" : 3 },
+    {"name": "x", "type": "space", "unit": "micrometer", "scale" : 4 },
+    {"name": "t", "type": "time", "unit": "second", "scale" : 99},
+ ]
+}
+```
 
 
 ## Sequence type or List
