@@ -501,8 +501,40 @@ Here, The `x` axis comes from the `j` axis, but it is not clear what to do for `
 We could map inputs to outputs in the order they appear - in this case
 `y = i`, and `z = k`.  But this feels fragile, and I'd prefer something explicit.
 
+### reordering z example
 
+How could this make [re-ordering of z-sections](https://github.com/ome/ngff/issues/84#issuecomment-1127029432) possible?
 
+```json
+"spaces" : [
+  { 
+    "name" : "raw",
+    "axes" : [
+      {"name" : "x", "type" : "space", "unit" : "micrometers" },
+      {"name" : "y", "type" : "space", "unit" : "micrometers" },
+      {"name" : "z", "type" : "space", "unit" : "micrometers" }
+    ]
+  },
+  { 
+    "name" : "reordered",
+    "axes" : [
+      {"name" : "x", "type" : "space", "unit" : "micrometers" },
+      {"name" : "y", "type" : "space", "unit" : "micrometers" },
+      {"name" : "z", "type" : "space", "unit" : "micrometers" }
+    ]
+  }
+],
+"coordinateTransformations" : [
+  {
+    "type" : "dimensionWise",
+    "transformations" : [
+      { "type" : "coordinateField", "coordinates" : [ 0, 2, 3, 1, 4, 6, 5, 8, 9, 7 ], "inputAxes" : ["z"], "outputAxes" : ["z"] },
+    ],
+    "inputSpace" : "raw",
+    "outputSpace" : "reordered"
+  }
+]
+```
 
 ### Option A
 
