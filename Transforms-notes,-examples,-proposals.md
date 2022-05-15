@@ -288,6 +288,33 @@ This default space is shared among all datasets, and has default axes names, als
 {
 ```
 
+## Explicit array space
+
+Currently (May 2022), the spec [assigns a default space to arrays](https://github.com/bogovicj/ngff/blob/d8735410a52931cf85c28b903d4d335819ba4be5/latest/index.bs#L256-L271).  We should consider overriding this default with an explicit space. This would serve only to rename the axes.
+TODO: Does the path need to contain a leading slash?
+
+If we do this, I'd propose
+* its name MUST be equal to the default name 
+* its axes MUST all be of `type : array`
+* its axes MUST be all `discrete : true`
+* the length of the axes list MUST equal the array dimensionality
+
+For example, if this appears in the metadata corresponding to a 2d array at path `/raw`:
+```json
+{
+  "spaces" : [
+    {
+      "name" : "/raw",
+      "axes" : [
+         { "name" : "i", "type" : "array", "discrete" : true },
+         { "name" : "j", "type" : "array", "discrete" : true },
+      ]
+    }
+  ]
+}
+```
+
+
 ## Subset brainstorming
 
 Goal: describe transforms on subsets of axes. Example 1: specify the spatial and temporal resolution of a dataset with spatial, temporal, and channel dimensions. Example 2: [lens correction](https://github.com/ome/ngff/issues/84#issuecomment-1026844181).
@@ -344,7 +371,7 @@ Next, transforms hold the information we need:
   "type": "scale", 
   "scale" : [99],
   "input_axes" : ["raw-t"], 
-  "output_axes": ["t"]},
+  "output_axes": ["t"]
 },
 { 
   "name": "channel-id", 
