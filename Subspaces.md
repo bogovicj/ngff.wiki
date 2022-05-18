@@ -131,6 +131,36 @@ A similar idea is to wrap the transformations in a class that maps the inputs an
 of a lowD transformationation into a higher dimensional point. I expect the performance
 of this to be similar to the above method using permutations, but the API might be different.
 
+Using this example again:
+
+```json
+{
+"type" : "sequence",
+"transformations" : [
+  { "inputAxes" : ["i"], "outputAxes" : ["x","z"], "scale" : [2] },
+  { "inputAxes" : ["j"], "outputAxes" : ["y"], "scale" : [3] },
+],
+"inputSpace" : "input",
+"outputSpace" : "output"
+}
+```
+
+then 
+
+```
+[i j]
+(notice that the first transform has 1 input and 2 outputs)
+add dimension (call it #, but its just a placeholder)
+[i j #]
+i,# -> x,z
+(first transform: take inputs from dimension [0], map output to indexes [0,2]
+[x j z]
+j -> y
+(second transform: take inputs from dimension [1], map output to indexes [1]
+[x y z]
+```
+
+
 ### All the axes all the time
 
 Perhaps overkill, but safe. The values of all coordinates are tracked through the whole sequence.
@@ -197,6 +227,20 @@ a,c,f > z
 [0 1 2 3 4 a b c d e f z]
 (permute and crop to output space)
 [z]
+```
+
+### Axis-point
+
+Store axis values in a `Map<String,Double>`, and wrap this structure
+in a `RealPoint` where values can be queried by strings (axis names),
+instead of `long`s.
+
+```
+SpacePoint p = new SpacePoint( ["x", "y", "z"], [1, 2, 3] )
+p.get("z") // returns 3
+
+p.setSpace(["y", "z", "x"]),
+p.getPosition() // returns [2, 3, 1]
 ```
 
 
