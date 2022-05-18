@@ -1,4 +1,193 @@
 How should transforms be applied to subsets of axes?  
+
+## Scope
+
+### Intermediate axes (1)
+
+Note; **Even if we want this, I expect it to be a difficult sell to the NGFF community right now**.
+
+Can axes exist that are defined in the sequence of transformations and are needed to get from input to output,
+but that are not themselves in the input or output. 
+
+
+<details>
+
+<summary>For example </summary>
+
+```json
+"space" : [
+  { "name" : "input", "axes" : [ "i" ] },
+  { "name" : "output", "axes" : [ "x" ] }
+],
+"transform" : 
+{
+  "type" : "sequence",
+  "transformations" : [
+    { "inputAxes" : ["i"], "outputAxes" : ["tmp"], "scale" : [2] },
+    { "inputAxes" : ["tmp"], "outputAxes" : ["x"], "translate" : [0.5] },
+  ],
+  "inputSpace" : "input",
+  "outputSpace" : "output"
+}
+```
+
+</details>
+
+In simple cases, it would not be so bad since the above could turn into 
+
+<details>
+
+<summary>this</summary>
+
+```json
+"space" : [
+  { "name" : "input", "axes" : [ "i" ] },
+  { "name" : "tmp", "axes" : [ "tmp" ] },
+  { "name" : "output", "axes" : [ "x" ] }
+],
+"transforms" : 
+[
+    { "type" : scale" "inputSpace" : "in", "outputSpace" : "tmp", "scale" : [2] },
+    { "type" : translate" "inputSpace" : "tmp", "outputSpace" : "output", "translate" : [0.5] },
+]
+```
+
+</details>
+
+This works fine if implementations are expected to compose transformations (and they should be).
+The downside is "extraneous" spaces.  It's not bad in this case, but could get ugly in more complex situations, especially if we allow
+re-used axes.
+
+<details>
+
+<summary>01234 > abcde > z </summary>
+
+
+```json
+{
+  "spaces": [
+    { "name": "", "axes": ["0", "1", "2", "3", "4" ] },
+    { "name": "tmp1", "axes": ["a", "1", "2", "3", "4" ] },
+    { "name": "tmp2", "axes": ["a", "c", "d", "e", "3", "4" ] },
+    { "name": "tmp3", "axes": ["a", "c", "d", "e", "f" ] },
+    { "name": "z", "axes": [ "z" ] }
+  ],
+  "transforms": [
+    { "name" : "0>ab", "inputSpace": "", "outputSpace": "tmp1" },
+    { "name" : "12>cde", "inputSpace": "tmp1", "dim_2" ], "outputSpace": "tmp2"},
+    { "name" : "34>f", "inputSpace": "tmp2", "outputSpace": "tmp3" },
+    { "name" : "acf>z", "inputSpace": "tmp3", "outputSpace": "z" }
+  ]
+}
+```
+
+
+</details>
+
+or maybe this isn't even allowed, but rather:
+
+<details>
+
+<summary>01234 > abcde > z </summary>
+
+
+```json
+{
+  "spaces": [
+    { "name": "", "axes": ["0", "1", "2", "3", "4" ] },
+    { "name": "ab", "axes": ["a","b"] },
+    { "name": "cde", "axes": [ "c", "d", "e", ] },
+    { "name": "f", "axes": ["f" ] },
+    { "name": "z", "axes": [ "z" ] }
+  ],
+  "transforms": [
+    { "name" : "0>ab", "inputSpace": "", "outputSpace": "ab" },
+    { "name" : "12>cde", "inputSpace": "ab", "dim_2" ], "outputSpace": "cde"},
+    { "name" : "34>f", "inputSpace": "cde", "outputSpace": "f" },
+    { "name" : "acf>z", "inputSpace": "f", "outputSpace": "z" }
+  ]
+}
+```
+
+
+</details>
+
+but that feels wrong too. Better than that:
+
+<details>
+
+<summary>01234 > abcde > z </summary>
+
+
+```json
+{
+  "spaces": [
+    { "name": "", "axes": ["0", "1", "2", "3", "4" ] },
+    { "name": "abcdef", "axes": ["a","b","c","d","e","f"] },
+    { "name": "z", "axes": [ "z" ] }
+  ],
+  "transforms": [
+    { "name" : "0>ab", "inputSpace": "", "outputSpace": "abcdef" },
+    { "name" : "12>cde", "inputSpace": "", "dim_2" ], "outputSpace": "abcdef"},
+    { "name" : "34>f", "inputSpace": "", "outputSpace": "abcdef" },
+    { "name" : "acf>z", "inputSpace": "abcdef", "outputSpace": "z" }
+  ]
+}
+```
+
+</details>
+
+But what's weird about that is that the output spaces for the first 3
+transforms don't make any sense outside the context of the sequence.
+
+
+
+### Re-used axes (2)
+
+Can an input axis be used by multiple transformations? 
+
+<details>
+
+<summary>For example </summary>
+
+```json
+"space" : [
+  { "name" : "input", "axes" : [ "i" ] },
+  { "name" : "output", "axes" : [ "x", "y" ] }
+],
+"transform" : 
+{
+  "type" : "sequence",
+  "transformations" : [
+    { "inputAxes" : ["i"], "outputAxes" : ["x"], "scale" : [2] },
+    { "inputAxes" : ["i"], "outputAxes" : ["y"], "scale" : [0.5] },
+  ],
+  "inputSpace" : "input",
+  "outputSpace" : "output"
+}
+```
+
+</details>
+
+
+### Non-unique axes (3)
+
+Can an axes in two different spaces share a name? is this allowed
+
+<details>
+
+<summary>example</summary>
+
+```json
+"space" : [
+  { "name" : "input", "axes" : [ "x" ] },
+  { "name" : "output", "axes" : [ "x" ] }
+]
+```
+
+</details>
+
+
 ## Sequences
 
 Note: I'm omiting some things in the official spec and using shorthands instead.
@@ -267,190 +456,4 @@ a,c,f > z
 [z]
 ```
 
-## Scope
-
-### Intermediate axes (1)
-
-Note; **Even if we want this, I expect it to be a difficult sell to the NGFF community right now**.
-
-Can axes exist that are defined in the sequence of transformations and are needed to get from input to output,
-but that are not themselves in the input or output. 
-
-
-<details>
-
-<summary>For example </summary>
-
-```json
-"space" : [
-  { "name" : "input", "axes" : [ "i" ] },
-  { "name" : "output", "axes" : [ "x" ] }
-],
-"transform" : 
-{
-  "type" : "sequence",
-  "transformations" : [
-    { "inputAxes" : ["i"], "outputAxes" : ["tmp"], "scale" : [2] },
-    { "inputAxes" : ["tmp"], "outputAxes" : ["x"], "translate" : [0.5] },
-  ],
-  "inputSpace" : "input",
-  "outputSpace" : "output"
-}
-```
-
-</details>
-
-In simple cases, it would not be so bad since the above could turn into 
-
-<details>
-
-<summary>this</summary>
-
-```json
-"space" : [
-  { "name" : "input", "axes" : [ "i" ] },
-  { "name" : "tmp", "axes" : [ "tmp" ] },
-  { "name" : "output", "axes" : [ "x" ] }
-],
-"transforms" : 
-[
-    { "type" : scale" "inputSpace" : "in", "outputSpace" : "tmp", "scale" : [2] },
-    { "type" : translate" "inputSpace" : "tmp", "outputSpace" : "output", "translate" : [0.5] },
-]
-```
-
-</details>
-
-This works fine if implementations are expected to compose transformations (and they should be).
-The downside is "extraneous" spaces.  It's not bad in this case, but could get ugly in more complex situations, especially if we allow
-re-used axes.
-
-<details>
-
-<summary>01234 > abcde > z </summary>
-
-
-```json
-{
-  "spaces": [
-    { "name": "", "axes": ["0", "1", "2", "3", "4" ] },
-    { "name": "tmp1", "axes": ["a", "1", "2", "3", "4" ] },
-    { "name": "tmp2", "axes": ["a", "c", "d", "e", "3", "4" ] },
-    { "name": "tmp3", "axes": ["a", "c", "d", "e", "f" ] },
-    { "name": "z", "axes": [ "z" ] }
-  ],
-  "transforms": [
-    { "name" : "0>ab", "inputSpace": "", "outputSpace": "tmp1" },
-    { "name" : "12>cde", "inputSpace": "tmp1", "dim_2" ], "outputSpace": "tmp2"},
-    { "name" : "34>f", "inputSpace": "tmp2", "outputSpace": "tmp3" },
-    { "name" : "acf>z", "inputSpace": "tmp3", "outputSpace": "z" }
-  ]
-}
-```
-
-
-</details>
-
-or maybe this isn't even allowed, but rather:
-
-<details>
-
-<summary>01234 > abcde > z </summary>
-
-
-```json
-{
-  "spaces": [
-    { "name": "", "axes": ["0", "1", "2", "3", "4" ] },
-    { "name": "ab", "axes": ["a","b"] },
-    { "name": "cde", "axes": [ "c", "d", "e", ] },
-    { "name": "f", "axes": ["f" ] },
-    { "name": "z", "axes": [ "z" ] }
-  ],
-  "transforms": [
-    { "name" : "0>ab", "inputSpace": "", "outputSpace": "ab" },
-    { "name" : "12>cde", "inputSpace": "ab", "dim_2" ], "outputSpace": "cde"},
-    { "name" : "34>f", "inputSpace": "cde", "outputSpace": "f" },
-    { "name" : "acf>z", "inputSpace": "f", "outputSpace": "z" }
-  ]
-}
-```
-
-
-</details>
-
-but that feels wrong too. Better than that:
-
-<details>
-
-<summary>01234 > abcde > z </summary>
-
-
-```json
-{
-  "spaces": [
-    { "name": "", "axes": ["0", "1", "2", "3", "4" ] },
-    { "name": "abcdef", "axes": ["a","b","c","d","e","f"] },
-    { "name": "z", "axes": [ "z" ] }
-  ],
-  "transforms": [
-    { "name" : "0>ab", "inputSpace": "", "outputSpace": "abcdef" },
-    { "name" : "12>cde", "inputSpace": "", "dim_2" ], "outputSpace": "abcdef"},
-    { "name" : "34>f", "inputSpace": "", "outputSpace": "abcdef" },
-    { "name" : "acf>z", "inputSpace": "abcdef", "outputSpace": "z" }
-  ]
-}
-```
-
-</details>
-
-But what's weird about that is that the output spaces for the first 3
-transforms don't make any sense outside the context of the sequence.
-
-
-
-### Re-used axes (2)
-
-Can an input axis be used by multiple transformations? 
-
-<details>
-
-<summary>For example </summary>
-
-```json
-"space" : [
-  { "name" : "input", "axes" : [ "i" ] },
-  { "name" : "output", "axes" : [ "x", "y" ] }
-],
-"transform" : 
-{
-  "type" : "sequence",
-  "transformations" : [
-    { "inputAxes" : ["i"], "outputAxes" : ["x"], "scale" : [2] },
-    { "inputAxes" : ["i"], "outputAxes" : ["y"], "scale" : [0.5] },
-  ],
-  "inputSpace" : "input",
-  "outputSpace" : "output"
-}
-```
-
-</details>
-
-
-### Non-unique axes (3)
-
-Can an axes in two different spaces share a name? is this allowed
-
-<details>
-
-<summary>example</summary>
-
-```json
-"space" : [
-  { "name" : "input", "axes" : [ "x" ] },
-  { "name" : "output", "axes" : [ "x" ] }
-]
-```
-
-</details>
 
