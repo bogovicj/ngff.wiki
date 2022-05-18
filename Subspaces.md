@@ -81,11 +81,11 @@ then
 ```
 [i j]
 (notice that the first transform has 1 input and 2 outputs)
-add dimension (call it a, but its just a placeholder)
-[i j a]
+add dimension (call it #, but its just a placeholder)
+[i j #]
 permute [0,2,1]
-[i a j]
-i -> x,z
+[i # j]
+i,# -> x,z
 [x z j]
 permute [2,0,1]
 [j x z]
