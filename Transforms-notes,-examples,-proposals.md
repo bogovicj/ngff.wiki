@@ -1475,6 +1475,8 @@ error, because ct requires input axis "a". pt does not define a position for "a"
 </detail>
 
 
+<detail>
+
 <summary>example 4 (invalid)</summary>
 
 ```
@@ -1488,12 +1490,73 @@ This is invalid because it is unclear which axes of the point object should be u
 </detail>
 
 
+### Permutations
+
+Permutations are only relevant for the list representations of coordinates,
+but it is important to be able to implement, represent them.
+
+To represent a permutation, an `identity` transformation should be used with 
+input and output lists that contain the same array names, but permuted in the desired way.
+This effectively defines a "new" space, which contains the same axis, but orders them differently.
+
+
+<detail>
+
+<summary>example</summary>
+
+```
+ct = {"type" : "identity", "input" : ["x", "y"], "output" : ["y", "x"]}
+pt = [0,1]
+ct( pt ) // returns [1,0] if api requests a list
+```
+
+</detail>
+
+<detail>
+
+<summary>example 2</summary>
+
+one can explicitly define the permuted spaces if they need to be referenced.
+
+```
+[
+{
+    "name" : "xySpace",
+    "axes" : [
+        {"name":"x", "type":"space"},
+        {"name":"y", "type":"space"},
+    ]
+},
+{
+    "name" : "permutedSpace",
+    "axes" : [
+        {"name":"y", "type":"space"},
+        {"name":"x", "type":"space"},
+    ]
+},
+]
+```
+
+```
+ct = {"type" : "identity", "input" : "xySpace", "output" : "permutedSpace"}
+pt = [0,1]
+ct( pt ) // returns [1,0] if api requests a list
+```
+
+</detail>
+
+
 
 ### Sequences
 
 #### Desiratum 1 : omit inner inputs / outputs
 
 Inputs / outputs for transforms in a sequence may be omitted in simple cases.
+
+What must be true:
+* The first transformation in the sequence has as many inputs as the total transformation
+  * or the first transformation has input dim N and affects only the first N dimensions
+
 
 <detail>
 
@@ -1554,6 +1617,7 @@ s([i,j,k]) = [2*i, 3*j, k]
 ```
 
 </detail>
+
 
 
 
