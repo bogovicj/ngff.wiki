@@ -364,6 +364,24 @@ Require that every axis that appears in the `inputAxes` appears in the `inputSpa
 ]
 ```
 
+### Use a sequence instead
+
+
+
+```json
+"coordinateTransformations" : [
+  {
+    "type" : "sequence",
+    "transformations" : [
+      { "type" : "coordinateField", "path" : "coordinates", "inputAxes" : ["i"], "outputAxes" : ["x"] },
+      { "type" : "scale", "scale" : [2.5], "inputAxes" : ["j"], "outputAxes" : ["y"] },
+    ]
+    "inputSpace" : "input",
+    "outputSpace" : "output"
+  }
+]
+```
+
 ### Implicit
 
 Transformations on subset of axes may be listed on their own.
@@ -1283,6 +1301,261 @@ start and end points.
 ```
 
 </details>
+
+## Expectations for implementations 
+
+"ct" : "coordinate transformation"
+"pt" : a point
+
+### Point
+
+A point is a collection of numeric coordinates, where a coordinate is a position of that point along a
+particular dimension.
+
+An array can define a point p:
+
+```json
+[39.1, -77.4]
+```
+
+In this case we refer to the dimensions of the point by their index. Using zero-based indexing, we say:
+"for point p, the coordinate of dimension 0 is 39.1".
+
+An axis is a dimension with additional information (type, unit, discrete).
+And a space is a collection of axes with a name:
+
+```json
+{
+    "name" : "surface of the earth",
+    "axes: : {
+        {"name" : "lat", "type" : "space", "unit" : "radian" },
+        {"name" : "lon", "type" : "space", "unit" : "radian" }
+    }
+}
+```
+
+Given an ordered set of axes (which a space has), we associate indexes of each dimension with an axis, and each
+axis has a name. In this case, dimension 0 corresponds to the "lat" axis, and dimension 1 corresponds to the
+"lon" axis. These names allow us to define the same point as above using those names:
+
+```json
+{ "lat" : 39.1, "lon" : -77.4 }
+```
+
+and order that the names
+
+```json
+{ "lon" : -77.4, "lat" : 39.1 }
+```
+
+This idea useful, and motivated [xarray](https://docs.xarray.dev/en/stable/getting-started-guide/why-xarray.html#what-labels-enable).
+
+Implementations of transformations should accept as input points represented as ordered lists or as structured objects.
+Implementations SHOULD be able to provide outputs as either lists or as objects.
+
+### Valid inputs and outputs
+
+Desiderata:
+
+* (1) Transformations with input dimension N may be applied to points with dimension >= N
+  * (1a) Any dimensions an input point that is transformed and are not passed  MUST be returned, unchaged in the output.
+
+These will be useful for applying transforms to subsets using sequences, for example.
+
+#### List point 
+
+If the input coordinates are ordered (list point):
+* The transformation definition no not need input space or axes
+
+If a ct has input dimensionality N, implementations should apply it to any list-point with dimension N or
+larger. If `dim(pt) > N`, then the first N dimensions of pt MUST be used as the inputs to ct.
+
+Implementations should be able to provide transformation outputs as list points.
+If the ct has output dimensionality M, the transformations output MUST appear the first M dimensions of its
+outputs MUST contain the outputs.
+
+<detail>
+
+<summary>example 1 valid</summary>
+
+```
+ct = {"scale":[ 3, 4 ], "type":"scale"} // no input or output axes need be specified
+pt = [5, 6] 
+ct( pt ) // MUST return [15, 24]
+```
+
+</detail>
+
+<detail>
+
+<summary>example 2 valid</summary>
+
+```
+ct = {"scale":[ 3, 4 ], "input": ["i", "j"], "type":"scale"}
+pt = [ 5, 6 ]
+ct( pt ) // MUST return [15,24] 
+```
+
+valid, assumes coordinates in list appear in the same order as inputs
+
+</detail>
+
+
+<detail>
+
+<summary>example 3 valid</summary>
+
+```
+ct = {"scale":[ 3, 4 ], "input": ["i","j"], "output":["x", "y"], "type":"scale"}
+pt = [5, 6]
+ct(pt) // MUST return {"x":15, "y":24} or [15, 24] depending on API
+```
+
+</detail>
+
+
+<detail>
+
+<summary>example 4 invalid</summary>
+
+```
+ct = {"scale":[ 3, 4 ], "type":"scale"}
+pt = [ 5 ]
+ct( pt ) // error
+```
+
+error because the point is 1D, but the scale requires 2D inputs.
+
+</detail>
+
+
+#### Structured points
+
+If the input coordinates are structured (object point):
+* Transforms can be applied to points whose axes are a super-set of the transforms axes.
+
+<detail>
+
+<summary>example 1 valid</summary>
+
+```
+ct = {"scale":[ 3, 4 ], "input" : ["0", "1"], "output" : ["x", "y"], "type":"scale"}
+pt = { "0":5, "1":6 }
+ct( pt ) // MUST return {"x":15, "y":24} or [15,24] depending on API
+```
+
+</detail>
+
+<detail>
+
+<summary>example 2 valid</summary>
+
+```
+ct = {"scale":[ 3, 4 ], "input" : ["0", "1"], "output" : ["x", "y"], "type":"scale"}
+pt = { "0":5, "1":6, "2":7, "3":8, "4":9 }
+ct( pt ) // MUST return { "x":15, "y":24, "2":7, "3":8, "4":9 } or [15,24] as API requests
+```
+
+</detail>
+
+
+
+<detail>
+
+<summary>example 3 (invalid)</summary>
+
+```
+ct = {"scale":[ 3, 4 ], "input" : ["a", "1"], "output" : ["x", "y"], "type":"scale"}
+pt = { "0":5, "1":6 }
+ct( pt ) // error
+```
+
+error, because ct requires input axis "a". pt does not define a position for "a".
+
+</detail>
+
+
+<summary>example 4 (invalid)</summary>
+
+```
+ct = {"scale":[ 3, 4 ], "output" : ["x", "y"], "type":"scale"}
+pt = { "0":5, "1":6, "2":7, "3":8, "4":9 }
+ct( pt ) // invalid
+```
+
+This is invalid because it is unclear which axes of the point object should be used as inputs to ct
+
+</detail>
+
+
+
+### Sequences
+
+#### Desiratum 1 : omit inner inputs / outputs
+
+Inputs / outputs for transforms in a sequence may be omitted in simple cases.
+
+<detail>
+
+<summary>example 1</summary>
+
+```json
+{
+    "transformations" : [
+        { "scale": [ 2, 3, 4 ], "type" : "scale" },
+        { "translation": [ 10, 20, 30 ], "type" : "translation" }
+    ],
+    "type" : "sequence",
+    "input" : ["i", "j", "k"],
+    "output" : ["x", "y", "z"]
+}
+```
+
+should describe
+
+```
+x = (2*i) + 10
+y = (3*j) + 20
+z = (4*k) + 30
+```
+
+</detail>
+
+
+<detail>
+
+<summary>example 2</summary>
+
+```json
+{
+    "name" : "ct",
+    "transformations" : [
+        { "name":"s", "scale": [ 2, 3 ], "type" : "scale" },
+        { "name":"t",  "translation": [ 0, 20, 30 ], "type" : "translation" }
+    ],
+    "type" : "sequence",
+    "input" : ["i", "j", "k"],
+    "output" : ["x", "y", "z"]
+}
+```
+
+should describe
+
+```
+x = (2 * i)
+y = (3 * j) + 20
+z = k + 30
+```
+
+This is made possible by desideratum (1) because:
+
+```
+s([i,j,k]) = [2*i, 3*j, k]
+```
+
+</detail>
+
+
 
 ## Links
 
