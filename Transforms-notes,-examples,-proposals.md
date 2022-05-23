@@ -1411,7 +1411,7 @@ pt = [5, 6]
 ct(pt) // MUST return {"x":15, "y":24} or [15, 24] depending on API
 ```
 
-</detail>
+</details>
 
 
 <details>
