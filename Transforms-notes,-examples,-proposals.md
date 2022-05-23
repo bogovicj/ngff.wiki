@@ -1374,7 +1374,7 @@ Implementations should be able to provide transformation outputs as list points.
 If the ct has output dimensionality M, the transformations output MUST appear the first M dimensions of its
 outputs MUST contain the outputs.
 
-<detail>
+<details>
 
 <summary>example 1 valid</summary>
 
@@ -1384,9 +1384,9 @@ pt = [5, 6]
 ct( pt ) // MUST return [15, 24]
 ```
 
-</detail>
+</details>
 
-<detail>
+<details>
 
 <summary>example 2 valid</summary>
 
@@ -1398,10 +1398,10 @@ ct( pt ) // MUST return [15,24]
 
 valid, assumes coordinates in list appear in the same order as inputs
 
-</detail>
+</details>
 
 
-<detail>
+<details>
 
 <summary>example 3 valid</summary>
 
@@ -1414,7 +1414,7 @@ ct(pt) // MUST return {"x":15, "y":24} or [15, 24] depending on API
 </detail>
 
 
-<detail>
+<details>
 
 <summary>example 4 invalid</summary>
 
@@ -1426,7 +1426,7 @@ ct( pt ) // error
 
 error because the point is 1D, but the scale requires 2D inputs.
 
-</detail>
+</details>
 
 
 #### Structured points
@@ -1434,7 +1434,7 @@ error because the point is 1D, but the scale requires 2D inputs.
 If the input coordinates are structured (object point):
 * Transforms can be applied to points whose axes are a super-set of the transforms axes.
 
-<detail>
+<details>
 
 <summary>example 1 valid</summary>
 
@@ -1444,9 +1444,9 @@ pt = { "0":5, "1":6 }
 ct( pt ) // MUST return {"x":15, "y":24} or [15,24] depending on API
 ```
 
-</detail>
+</details>
 
-<detail>
+<details>
 
 <summary>example 2 valid</summary>
 
@@ -1456,11 +1456,11 @@ pt = { "0":5, "1":6, "2":7, "3":8, "4":9 }
 ct( pt ) // MUST return { "x":15, "y":24, "2":7, "3":8, "4":9 } or [15,24] as API requests
 ```
 
-</detail>
+</details>
 
 
 
-<detail>
+<details>
 
 <summary>example 3 (invalid)</summary>
 
@@ -1472,10 +1472,10 @@ ct( pt ) // error
 
 error, because ct requires input axis "a". pt does not define a position for "a".
 
-</detail>
+</details>
 
 
-<detail>
+<details>
 
 <summary>example 4 (invalid)</summary>
 
@@ -1487,7 +1487,7 @@ ct( pt ) // invalid
 
 This is invalid because it is unclear which axes of the point object should be used as inputs to ct
 
-</detail>
+</details>
 
 
 ### Permutations
@@ -1500,7 +1500,7 @@ input and output lists that contain the same array names, but permuted in the de
 This effectively defines a "new" space, which contains the same axis, but orders them differently.
 
 
-<detail>
+<details>
 
 <summary>example</summary>
 
@@ -1510,9 +1510,9 @@ pt = [0,1]
 ct( pt ) // returns [1,0] if api requests a list
 ```
 
-</detail>
+</details>
 
-<detail>
+<details>
 
 <summary>example 2</summary>
 
@@ -1543,7 +1543,7 @@ pt = [0,1]
 ct( pt ) // returns [1,0] if api requests a list
 ```
 
-</detail>
+</details>
 
 
 
@@ -1558,7 +1558,7 @@ What must be true:
   * or the first transformation has input dim N and affects only the first N dimensions
 
 
-<detail>
+<details>
 
 <summary>example 1</summary>
 
@@ -1582,10 +1582,10 @@ y = (3*j) + 20
 z = (4*k) + 30
 ```
 
-</detail>
+</details>
 
 
-<detail>
+<details>
 
 <summary>example 2</summary>
 
@@ -1616,7 +1616,7 @@ This is made possible by desideratum (1) because:
 s([i,j,k]) = [2*i, 3*j, k]
 ```
 
-</detail>
+</details>
 
 
 #### Desiratum 2 : handling of axes with the same name
@@ -1633,13 +1633,13 @@ Axes in two different spaces may have the same name.
     not listed among the `outputs` of the transformatios, then it it understood to be mapped through the identity.
 
 
-<detail>
+<details>
 
 <summary>shared axis name, easy case </summary>
 
 ```json
 {
-"spaces: [
+"spaces" : [
     {
         "name" : "xy1",
         "axes" : [ {"name":"x", "type":"space"}, {"name":"y", "type":"space"}, ]
@@ -1665,16 +1665,16 @@ x_{xy2} = 2 * x_{xy1}
 y_{xy2} = 3 * y_{xy1}
 ```
 
-</detail>
+</details>
 
 
-<detail>
+<details>
 
 <summary>shared axis name, inferred case </summary>
 
 ```json
 {
-"spaces: [
+"spaces" : [
     {
         "name" : "xy1",
         "axes" : [ {"name":"x", "type":"space"}, {"name":"y", "type":"space"}, ]
@@ -1712,16 +1712,16 @@ is part of a sequence with input `"xy1"` and output `"xy2"`.
 Note, if the scale applied to "x" only, then the sequence would not 
 be needed, due to Desiratum 1.
 
-</detail>
+</details>
 
 
-<detail>
+<details>
 
 <summary>shared axis name, invalid</summary>
 
 ```json
 {
-"spaces: [
+"spaces" : [
     {
         "name" : "xy1",
         "axes" : [ {"name":"x", "type":"space"}, {"name":"y", "type":"space"}, ]
@@ -1750,7 +1750,7 @@ and we can't infer that it comes from axis x of the input, because that
 axis appears in the transformation list.
 
 
-</detail>
+</details>
 
 
 ## Links
