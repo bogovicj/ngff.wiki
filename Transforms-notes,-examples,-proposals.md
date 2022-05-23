@@ -1327,7 +1327,7 @@ And a space is a collection of axes with a name:
 ```json
 {
     "name" : "surface of the earth",
-    "axes: : {
+    "axes" : {
         {"name" : "lat", "type" : "space", "unit" : "radian" },
         {"name" : "lon", "type" : "space", "unit" : "radian" }
     }
@@ -1348,7 +1348,7 @@ and order that the names
 { "lon" : -77.4, "lat" : 39.1 }
 ```
 
-This idea useful, and motivated [xarray](https://docs.xarray.dev/en/stable/getting-started-guide/why-xarray.html#what-labels-enable).
+This useful idea is a main motivation behind [xarray](https://docs.xarray.dev/en/stable/getting-started-guide/why-xarray.html#what-labels-enable).
 
 Implementations of transformations should accept as input points represented as ordered lists or as structured objects.
 Implementations SHOULD be able to provide outputs as either lists or as objects.
@@ -1376,7 +1376,7 @@ outputs MUST contain the outputs.
 
 <details>
 
-<summary>example 1 valid</summary>
+<summary>example 1 (valid)</summary>
 
 ```
 ct = {"scale":[ 3, 4 ], "type":"scale"} // no input or output axes need be specified
@@ -1388,7 +1388,7 @@ ct( pt ) // MUST return [15, 24]
 
 <details>
 
-<summary>example 2 valid</summary>
+<summary>example 2 (valid)</summary>
 
 ```
 ct = {"scale":[ 3, 4 ], "input": ["i", "j"], "type":"scale"}
@@ -1403,7 +1403,7 @@ valid, assumes coordinates in list appear in the same order as inputs
 
 <details>
 
-<summary>example 3 valid</summary>
+<summary>example 3 (valid)</summary>
 
 ```
 ct = {"scale":[ 3, 4 ], "input": ["i","j"], "output":["x", "y"], "type":"scale"}
@@ -1411,12 +1411,12 @@ pt = [5, 6]
 ct(pt) // MUST return {"x":15, "y":24} or [15, 24] depending on API
 ```
 
-</detail>
+</details>
 
 
 <details>
 
-<summary>example 4 invalid</summary>
+<summary>example 4 (invalid)</summary>
 
 ```
 ct = {"scale":[ 3, 4 ], "type":"scale"}
@@ -1436,7 +1436,7 @@ If the input coordinates are structured (object point):
 
 <details>
 
-<summary>example 1 valid</summary>
+<summary>example 1 (valid)</summary>
 
 ```
 ct = {"scale":[ 3, 4 ], "input" : ["0", "1"], "output" : ["x", "y"], "type":"scale"}
@@ -1448,7 +1448,7 @@ ct( pt ) // MUST return {"x":15, "y":24} or [15,24] depending on API
 
 <details>
 
-<summary>example 2 valid</summary>
+<summary>example 2 (valid)</summary>
 
 ```
 ct = {"scale":[ 3, 4 ], "input" : ["0", "1"], "output" : ["x", "y"], "type":"scale"}
@@ -1492,8 +1492,9 @@ This is invalid because it is unclear which axes of the point object should be u
 
 ### Permutations
 
-Permutations are only relevant for the list representations of coordinates,
-but it is important to be able to implement, represent them.
+A permutation is a transformations that changes the order of dimensions,
+and as such are only relevant for the list representations of
+coordinates. It is important to be able to represent them.
 
 To represent a permutation, an `identity` transformation should be used with 
 input and output lists that contain the same array names, but permuted in the desired way.
@@ -1553,9 +1554,9 @@ ct( pt ) // returns [1,0] if api requests a list
 
 Inputs / outputs for transforms in a sequence may be omitted in simple cases.
 
-What must be true:
-* The first transformation in the sequence has as many inputs as the total transformation
-  * or the first transformation has input dim N and affects only the first N dimensions
+For input or output to be omittied:
+* The first transformation in the sequence MUST have as many inputs as the total transformation
+* or the first transformation MUST have input dim N and affects only the first N dimensions
 
 
 <details>
@@ -1574,7 +1575,7 @@ What must be true:
 }
 ```
 
-should describe
+describes the functions:
 
 ```
 x = (2*i) + 10
@@ -1602,7 +1603,7 @@ z = (4*k) + 30
 }
 ```
 
-should describe
+describes the functions:
 
 ```
 x = (2 * i)
@@ -1658,7 +1659,7 @@ Axes in two different spaces may have the same name.
 }
 ```
 
-should describe
+describes the functions:
 
 ```
 x_{xy2} = 2 * x_{xy1}
@@ -1698,7 +1699,7 @@ y_{xy2} = 3 * y_{xy1}
 }
 ```
 
-should describe
+describes the functions:
 
 ```
 x_{xy2} = x_{xy1}
@@ -1752,6 +1753,121 @@ axis appears in the transformation list.
 
 </details>
 
+
+#### Desiratum 3 : subspaces 
+
+We want to be able to define transformations that work on subsets of the
+axes. This is possible with a sequence given the rules above.
+
+See the [Subspaces ](https://github.com/bogovicj/ngff/wiki/Subspaces)
+for brainstorming related to this point.
+
+<details>
+
+<summary>asssuming existence of these spaces</summary>
+
+```json
+"spaces" : [
+  { 
+    "name" : "ijk",
+    "axes" : [
+      {"name" : "i", "type" : "space" },
+      {"name" : "j", "type" : "space" },
+      {"name" : "k", "type" : "space" }
+    ]
+  },
+  { 
+    "name" : "xyz",
+    "axes" : [
+      {"name" : "x", "type" : "space" },
+      {"name" : "y", "type" : "space" },
+      {"name" : "z", "type" : "space" }
+    ]
+  }
+]
+```
+
+
+</details>
+
+<details>
+
+<summary>all axes defined valid</summary>
+
+```json
+{
+"type" : "sequence",
+"transformations" : [
+  { "inputAxes" : ["i"], "outputAxes" : ["x"], "scale" : [2] },
+  { "inputAxes" : ["j"], "outputAxes" : ["y"], "scale" : [3] },
+  { "inputAxes" : ["k"], "outputAxes" : ["z"], "scale" : [4] },
+],
+"inputSpace" : "ijk",
+"outputSpace" : "xyz"
+}
+```
+
+describes
+
+```
+x = 2*i
+y = 3*j
+z = 4*k
+```
+
+</details>
+
+<details>
+
+<summary>using identity valid</summary>
+
+```json
+{
+"type" : "sequence",
+"transformations" : [
+  { "inputAxes" : ["i", "j"], "outputAxes" : ["x", "y"], "type" : "identity" },
+  { "inputAxes" : ["k"], "outputAxes" : ["z"], "scale" : [4] },
+],
+"inputSpace" : "ijk",
+"outputSpace" : "xyz"
+}
+```
+
+describes
+
+```
+x =   i
+y =   j
+z = 4*k
+```
+
+</details>
+
+<details>
+
+<summary>using identity valid</summary>
+
+```json
+{
+"type" : "sequence",
+"transformations" : [
+  { "inputAxes" : ["i", "j"], "outputAxes" : ["x", "y"], "type" : "identity" },
+  { "inputAxes" : ["k"], "outputAxes" : ["z"], "scale" : [4] },
+],
+"inputSpace" : "ijk",
+"outputSpace" : "xyz"
+}
+```
+
+describes
+
+```
+x =   i
+y =   j
+z = 4*k
+```
+
+</details>
 
 ## Links
 
