@@ -1619,6 +1619,132 @@ s([i,j,k]) = [2*i, 3*j, k]
 </detail>
 
 
+#### Desiratum 2 : handling of axes with the same name
+
+Axes in two different spaces may have the same name.
+
+* There's nothing to think about if no transformation (or path of transformations) connects the spaces.
+* If a transformation connects the spaces, in simple cases (i.e. not sequences) it's easy too
+* If a transformation connects the spaces using a sequence then:
+  * the sequence MUST refer to the spaces by name (not as axis lists)
+  * inner transforms' inputs refer to the axis of the sequences input space
+  * inner transforms' outputs refer to the axis of the sequences output space
+  * if an axis whose name exists in both input and output space is BOTH not listed among the `inputs` of the transformations AND
+    not listed among the `outputs` of the transformatios, then it it understood to be mapped through the identity.
+
+
+<detail>
+
+<summary>shared axis name, easy case </summary>
+
+```json
+"spaces: [
+    {
+        "name" : "xy1",
+        "axes" : [ {"name":"x", "type":"space"}, {"name":"y", "type":"space"}, ]
+    },
+    {
+        "name" : "xy2",
+        "axes" : [ {"name":"x", "type":"space"}, {"name":"y", "type":"space"}, ]
+    }
+],
+"transformations" : [
+    { "name":"s", "scale": [ 2, 3 ], "type" : "scale",
+      "input" : "xy1",
+      "output" : "xy2"
+    },
+],
+```
+
+should describe
+
+```
+x_{xy2} = 2 * x_{xy1}
+y_{xy2} = 3 * y_{xy1}
+```
+
+</detail>
+
+
+<detail>
+
+<summary>shared axis name, inferred case </summary>
+
+```json
+"spaces: [
+    {
+        "name" : "xy1",
+        "axes" : [ {"name":"x", "type":"space"}, {"name":"y", "type":"space"}, ]
+    },
+    {
+        "name" : "xy2",
+        "axes" : [ {"name":"x", "type":"space"}, {"name":"y", "type":"space"}, ]
+    }
+],
+"transformations" : [
+{
+    "name" : "ct",
+    "transformations" : [
+        { "scale": [ 3 ], "type" : "scale", "input": ["y"], "output":["y"] },
+    ],
+    "type" : "sequence",
+    "input" : "xy1",
+    "output" : "xy2"
+}
+],
+```
+
+should describe
+
+```
+x_{xy2} = x_{xy1}
+y_{xy2} = 3 * y_{xy1}
+```
+
+In this case its clear thte the scale's input `"y"` refers to `"xy1"` space
+and its output `"y"` refers to `"xy2"` space because the scale
+is part of a sequence with input `"xy1"` and output `"xy2"`.
+
+Note, if the scale applied to "x" only, then the sequence would not 
+be needed, due to Desiratum 1.
+
+</detail>
+
+
+<detail>
+
+<summary>shared axis name, invalid</summary>
+
+```json
+"spaces: [
+    {
+        "name" : "xy1",
+        "axes" : [ {"name":"x", "type":"space"}, {"name":"y", "type":"space"}, ]
+    },
+    {
+        "name" : "xy2",
+        "axes" : [ {"name":"x", "type":"space"}, {"name":"y", "type":"space"}, ]
+    }
+],
+"transformations" : [
+{
+    "name" : "ct",
+    "transformations" : [
+        { "scale": [ 3 ], "type" : "scale", "input": ["x"], "output":["y"] },
+    ],
+    "type" : "sequence",
+    "input" : "xy1",
+    "output" : "xy2"
+}
+],
+```
+
+Invalid, because every the axis x for the output space is undefined,
+and we can't infer that it comes from axis x of the input, because that
+axis appears in the transformation list.
+
+
+</detail>
 
 
 ## Links
