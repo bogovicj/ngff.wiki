@@ -1638,6 +1638,7 @@ Axes in two different spaces may have the same name.
 <summary>shared axis name, easy case </summary>
 
 ```json
+{
 "spaces: [
     {
         "name" : "xy1",
@@ -1653,7 +1654,8 @@ Axes in two different spaces may have the same name.
       "input" : "xy1",
       "output" : "xy2"
     },
-],
+]
+}
 ```
 
 should describe
@@ -1671,6 +1673,7 @@ y_{xy2} = 3 * y_{xy1}
 <summary>shared axis name, inferred case </summary>
 
 ```json
+{
 "spaces: [
     {
         "name" : "xy1",
@@ -1682,16 +1685,17 @@ y_{xy2} = 3 * y_{xy1}
     }
 ],
 "transformations" : [
-{
-    "name" : "ct",
-    "transformations" : [
-        { "scale": [ 3 ], "type" : "scale", "input": ["y"], "output":["y"] },
-    ],
-    "type" : "sequence",
-    "input" : "xy1",
-    "output" : "xy2"
+    {
+        "name" : "ct",
+        "transformations" : [
+            { "scale": [ 3 ], "type" : "scale", "input": ["y"], "output":["y"] },
+        ],
+        "type" : "sequence",
+        "input" : "xy1",
+        "output" : "xy2"
+    }
+]
 }
-],
 ```
 
 should describe
@@ -1716,6 +1720,7 @@ be needed, due to Desiratum 1.
 <summary>shared axis name, invalid</summary>
 
 ```json
+{
 "spaces: [
     {
         "name" : "xy1",
@@ -1727,16 +1732,17 @@ be needed, due to Desiratum 1.
     }
 ],
 "transformations" : [
-{
-    "name" : "ct",
-    "transformations" : [
-        { "scale": [ 3 ], "type" : "scale", "input": ["x"], "output":["y"] },
-    ],
-    "type" : "sequence",
-    "input" : "xy1",
-    "output" : "xy2"
+    {
+        "name" : "ct",
+        "transformations" : [
+            { "scale": [ 3 ], "type" : "scale", "input": ["x"], "output":["y"] },
+        ],
+        "type" : "sequence",
+        "input" : "xy1",
+        "output" : "xy2"
+    }
+]
 }
-],
 ```
 
 Invalid, because every the axis x for the output space is undefined,
