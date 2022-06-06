@@ -1,6 +1,83 @@
 Notes for an in-person discussion at the Janelia Cell Map hackathon June 2022
 
 
+## Color channels
+
+Suppose we have an array `3 x N x M` that should be interpreted as an `N x M` RGB image.
+
+<details>
+
+<summary>Example RGB image metadata</summary>
+
+```json
+{
+  "spaces" : [
+      {
+        "name" : "rgb",
+        "axes" : [
+          { "name" : "c", "type" : "channel", "discrete" : true },
+          { "name" : "x", "type" : "space", "unit" : "micrometers" },
+          { "name" : "y", "type" : "space", "unit" : "micrometers" }
+        ]
+      }
+  ],
+  "coordinateTransformations" : [
+    { "type" : "scale", "scale" : [0.1, 0.1], "output" : "rgb" }
+  ]
+}
+```
+
+where the coordinate transform maps from array indexes to physical space. In this example, the pixel spacing is `0.1` micrometers in both `x` and `y`.
+
+
+</details>
+
+
+If channels need to be re-ordered create a new space, and make a transformation from the original to the new
+space.
+
+<details>
+
+<summary>like this</summary>
+
+```json
+{
+  "spaces" : [
+      {
+        "name" : "rgb",
+        "axes" : [
+          { "name" : "c", "type" : "channel", "discrete" : true },
+          { "name" : "x", "type" : "space", "unit" : "micrometers" },
+          { "name" : "y", "type" : "space", "unit" : "micrometers" }
+        ]
+      },
+      {
+        "name" : "gbr",
+        "axes" : [
+          { "name" : "c", "type" : "channel", "discrete" : true },
+          { "name" : "x", "type" : "space", "unit" : "micrometers" },
+          { "name" : "y", "type" : "space", "unit" : "micrometers" }
+        ]
+      }
+  ],
+  "coordinateTransformations" : [
+    { "type" : "scale", "scale" : [0.1, 0.1], "output" : "rgb" },
+    { 
+      "type" : "dimensionWise",
+      "transformations" : [ { "type" : "coordinates", "coordinates" : [2, 0, 1] } ],
+      "input" : "rgb",
+      "output" : "gbr"
+    }
+  ]
+}
+
+```
+
+where the coordinate transform maps from array indexes to physical space. In this example, the pixel spacing is `0.1` micrometers in both `x` and `y`.
+
+
+</details>
+
 ## Need for `inverseOf`
 
 * Some transformations are not closed-form invertible
