@@ -61,10 +61,11 @@ space.
       }
   ],
   "coordinateTransformations" : [
-    { "type" : "scale", "scale" : [0.1, 0.1], "output" : "rgb" },
+    
     { 
       "type" : "dimensionWise",
-      "transformations" : [ { "type" : "coordinates", "coordinates" : [2, 0, 1] }, "input" :["c"], "output": ["c"] ],
+      "transformations" : [ { "type" : "coordinates", "coordinates" : [2, 0, 1] }, "input" :["c"], "output": ["c"] 
+                { "type" : "scale", "scale" : [0.1, 0.1], "inputt" : ["x","y"], "output" :["x","y"] },],
       "input" : "rgb",
       "output" : "gbr"
     }
