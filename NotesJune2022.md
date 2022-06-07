@@ -22,7 +22,7 @@ Suppose we have an array `3 x N x M` that should be interpreted as an `N x M` RG
       }
   ],
   "coordinateTransformations" : [
-    { "type" : "scale", "scale" : [2, 0.1, 0.1], "output" : "rgb" }
+    { "type" : "scale", "scale" : [1, 0.1, 0.1], "output" : "rgb" }
   ]
 }
 ```
