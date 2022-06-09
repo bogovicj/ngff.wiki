@@ -7,7 +7,7 @@ For all of our examples, lets use these
 
 <details>
 
-<summary>coordinate systems<summary>
+<summary>coordinate systems</summary>
 
 ```json
 { "name" : "ijk", "axes" : [ {"name" : "i"}, {"name" : "j"}, {"name" : "k"} ]},
@@ -17,15 +17,23 @@ For all of our examples, lets use these
 </details>
 
 If every axis is included, things are clear:
+
+<details>
+
+<summary>example 1</summary>
+
 ```json
 {
   "type" : "sequence",
   "transformations" : [
-    {}
-    {}
+    { "type" : "scale", "scale" : [2, 3], "inputAxes" : ["i", "j"], "outputAxes" : ["x","y"] },
+    { "type" : "identity", "inputAxes" : ["k"], "outputAxes" : ["z"] },
   ]
+  "input" : "ijk",
+  "output" : "xyz"
 }
 ```
+</details>
 
 ## Scope
 
@@ -74,8 +82,8 @@ In simple cases, it would not be so bad since the above could turn into
 ],
 "transforms" : 
 [
-    { "type" : scale" "inputSpace" : "in", "outputSpace" : "tmp", "scale" : [2] },
-    { "type" : translate" "inputSpace" : "tmp", "outputSpace" : "output", "translate" : [0.5] },
+    { "type" : "scale", "inputSpace" : "in", "outputSpace" : "tmp", "scale" : [2] },
+    { "type" : "translate", "inputSpace" : "tmp", "outputSpace" : "output", "translate" : [0.5] },
 ]
 ```
 
