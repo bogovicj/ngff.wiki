@@ -1,5 +1,32 @@
 How should transforms be applied to subsets of axes?  
 
+## With sequences
+
+As of 9 June 2022, the way to do this is by using `inputAxes` and `outputAxes` tags.
+For all of our examples, lets use these
+
+<details>
+
+<summary>coordinate systems<summary>
+
+```json
+{ "name" : "ijk", "axes" : [ {"name" : "i"}, {"name" : "j"}, {"name" : "k"} ]},
+{ "name" : "xyz", "axes" : [ {"name" : "x"}, {"name" : "y"}, {"name" : "z"} ]}
+```
+
+</details>
+
+If every axis is included, things are clear:
+```json
+{
+  "type" : "sequence",
+  "transformations" : [
+    {}
+    {}
+  ]
+}
+```
+
 ## Scope
 
 ### Intermediate axes (1)
