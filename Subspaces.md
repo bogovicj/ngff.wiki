@@ -12,6 +12,8 @@ Assuming the coordinate systems:
 { "name" : "xyz", "axes" : [ {"name" : "x"}, {"name" : "y"}, {"name" : "z"} ]}
 { "name" : "xyz2", "axes" : [ {"name" : "x"}, {"name" : "y"}, {"name" : "z"} ]}
 { "name" : "xyz_perm", "axes" : [ {"name" : "y"}, {"name" : "z"}, {"name" : "x"} ]}
+{ "name" : "ctxyz", "axes" : [ {"name" : "c"},{"name" : "c"}, {"name" : "x"}, {"name" : "y"}, {"name" : "z"} ]}
+{ "name" : "zyxtc", "axes" : [ {"name" : "z"},{"name" : "y"}, {"name" : "x"}, {"name" : "t"}, {"name" : "c"} ]}
 ```
 
 ### A
@@ -259,6 +261,30 @@ where it implies
 the first transformation "overwrites" the values of `x` and `y`, and `map_by_axis` "passes through" the modified
 `x` and `y` axes and sets the value of the output z axis to the input z axis.
 
+
+### C 
+
+We want to define the function 
+
+```
+c = c
+t = t
+z = z
+y = f(x,y) // output 0 of f is y
+x = f(x,y) // output 1 of f is x
+```
+
+from the `ctxyz` coordinate system to the `zyxtc` coordinate system.
+
+```json
+{
+    "type" : "sequence",
+    "transformations" : [
+        { "type" : "f", "inputAxes" : ["x", "y"], "outputAxes" : ["y", "x"]},
+        { "type" : "map_by_axis", "inputAxes" : ["c", "t", "x", "y", "z" ], "outputAxes" : ["c", "t", "x", "y", "z"]},
+    ]
+}
+```
 
 
 ## With sequences
