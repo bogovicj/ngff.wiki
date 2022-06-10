@@ -32,6 +32,15 @@ or
 { "type" : "map_by_index", "input" : "ijk", "output" : "xyz" }
 ```
 
+where both of the above implicitly form the lists
+
+```json
+{ 
+  "inputAxes" :  ["i", "j", "k" ],
+  "outputAxes" : ["x", "y", "z" ]
+}
+```
+
 ### B
 
 We want to describe the function
@@ -59,6 +68,14 @@ or
 
 ```json
 { "type" : "map_by_axis", "input" : "xyz", "output" : "xyz2" }
+```
+
+where `map_by_axis` means:
+
+```
+x = // an array containing the input point coordinates
+axes2coords = { inputAxes[i] : inputAxes[i] for i in range(len(x)) }
+return [ axes2coords[axis] for axis in outputAxes ]
 ```
 
 
