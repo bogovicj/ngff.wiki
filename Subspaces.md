@@ -1,6 +1,10 @@
 How should transforms be applied to subsets of axes?  
 
-## Brain storming
+## Brain storming (direct mapping)
+
+There are two ways to "directly" map inputs to outputs: by-index or by-axis.
+By index is the more general, but by axis can be more concise (and easier to understand?) if / when it maps
+to your mental model well.
 
 Assuming the coordinate systems:
 ```json
@@ -166,23 +170,30 @@ or
 { "type" : "permutation", "input" : "xyz", "output" : "xyz_perm", "indexes" : [2, 0, 1] }
 ```
 
+## Brain storming (subsets)
 
-### E
+Given the above, how
+
+### A
 
 Want to describe the following function
 
 ```
-x = f(i,j) 
-y = f(i,j) 
+x = f(i,j)
+y = f(i,j)
 z = k
 ```
+
+from the `ijk` coordinate system to the `xyz` coordinate system.
+
+where `f` is some complicated function from `R2-> R2`
 
 ```json
 {
     "type" : "sequence",
     "transformations" : [
         { "type" : "f", "inputAxes" : ["i", "j"], "outputAxes" : ["x", "y"]}
-        { "type" : "identity", "inputAxes" : ["k"], "outputAxes" : ["z"]}
+        { "type" : "map_by_index", "inputAxes" : ["k"], "outputAxes" : ["z"]}
     ]
 }
 ```
@@ -198,6 +209,56 @@ or do we prefer a different `"type"`?
     ]
 }
 ```
+
+### B
+
+Want to describe the following function
+
+```
+x_2 = f(x,y)
+y_2 = f(x,y)
+z_2 = z
+```
+
+from the `xyz` coordinate system to the `xyz2` coordinate system.
+
+
+```json
+{
+    "type" : "sequence",
+    "transformations" : [
+        { "type" : "f", "inputAxes" : ["x", "y"], "outputAxes" : ["x", "y"]},
+        { "type" : "map_by_index", "inputAxes" : ["z"], "outputAxes" : ["z"]}
+    ]
+}
+```
+
+is this shorthand reasonable?
+
+```json
+{
+    "type" : "sequence",
+    "transformations" : [
+        { "type" : "f", "inputAxes" : ["x", "y"], "outputAxes" : ["x", "y"]}
+    ]
+}
+```
+
+where it implies
+
+```json
+{
+    "type" : "sequence",
+    "transformations" : [
+        { "type" : "f", "inputAxes" : ["x", "y"], "outputAxes" : ["x", "y"]},
+        { "type" : "map_by_axis", "inputAxes" : ["x", "y", "z" ], "outputAxes" : ["x", "y", "z"]},
+    ]
+}
+```
+
+the first transformation "overwrites" the values of `x` and `y`, and `map_by_axis` "passes through" the modified
+`x` and `y` axes and sets the value of the output z axis to the input z axis.
+
 
 
 ## With sequences
