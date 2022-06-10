@@ -1,5 +1,188 @@
 How should transforms be applied to subsets of axes?  
 
+## Brain storming
+
+Assuming the coordinate systems:
+```json
+{ "name" : "ijk", "axes" : [ {"name" : "i"}, {"name" : "j"}, {"name" : "k"} ]},
+{ "name" : "xyz", "axes" : [ {"name" : "x"}, {"name" : "y"}, {"name" : "z"} ]}
+{ "name" : "xyz2", "axes" : [ {"name" : "x"}, {"name" : "y"}, {"name" : "z"} ]}
+{ "name" : "xyz_perm", "axes" : [ {"name" : "y"}, {"name" : "z"}, {"name" : "x"} ]}
+```
+
+### A
+
+Want to describe the function
+
+```
+x = i
+y = j
+z = k
+```
+
+Set the value of the ith coordinate of of the output to the value of the ith coordinate of the input.
+
+```json
+{ "type" : "identity", "input" : "ijk", "output" : "xyz" }
+```
+
+or
+
+```json
+{ "type" : "map_by_index", "input" : "ijk", "output" : "xyz" }
+```
+
+### B
+
+We want to describe the function
+
+```
+x = x
+y = y
+z = z
+```
+
+from the `xyz` coordinate system to the `xyz2` coordinate system
+
+
+```json
+{ "type" : "identity", "input" : "xyz", "output" : "xyz2" }
+```
+
+or
+
+```json
+{ "type" : "map_by_index", "input" : "xyz", "output" : "xyz2" }
+```
+
+or
+
+```json
+{ "type" : "map_by_axis", "input" : "xyz", "output" : "xyz2" }
+```
+
+
+### C
+
+We want to describe the function
+
+```
+x = y
+y = z
+z = x
+```
+
+from the `xyz` coordinate system to the `xyz2` coordinate system
+
+
+Set the value of the ith coordinate of of the output to the value of the ith coordinate of the input.
+
+```json
+{ "type" : "identity", "input" : "xyz", "output" : "xyz2", "inputAxes" : ["x", "y", "z"], "outputAxes" : ["y", "z", "x"] }
+```
+
+or
+
+```json
+{ "type" : "map_by_index", "input" : "xyz", "output" : "xyz2", "inputAxes" : ["x", "y", "z"], "outputAxes" : ["y", "z", "x"] }
+```
+
+or 
+
+```json
+{ "type" : "permutation", "input" : "xyz", "output" : "xyz2", "indexes" : [2, 0, 1] }
+```
+
+where `permutation` means:
+
+```
+for i in range(len(indexes))
+    output[indexes[i]] = input[i]
+```
+or 
+
+```json
+{ "type" : "inverse_permutation", "input" : "xyz", "output" : "xyz2", "indexes" : [1, 2, 0] }
+```
+
+where `inverse_permutation` means
+
+```
+for i in range(len(indexes))
+    output[i] = input[indexes[i]]
+```
+
+### D
+
+We want to describe the function
+
+```
+x = x
+y = y
+z = z
+```
+
+from the `xyz` coordinate system to the `xyz_perm` coordinate system
+
+
+Set the value of the ith coordinate of of the output to the value of the ith coordinate of the input.
+
+```json
+{ "type" : "identity", "input" : "xyz", "output" : "xyz_perm", "inputAxes" : ["x", "y", "z"], "outputAxes" : ["x", "y", "z"] }
+```
+
+or
+
+```json
+{ "type" : "map_by_index", "input" : "xyz", "output" : "xyz_perm", "inputAxes" : ["x", "y", "z"], "outputAxes" : ["x", "y", "z"] }
+```
+
+or
+
+```json
+{ "type" : "map_by_axis", "input" : "xyz", "output" : "xyz_perm" }
+```
+
+or 
+
+```json
+{ "type" : "permutation", "input" : "xyz", "output" : "xyz_perm", "indexes" : [2, 0, 1] }
+```
+
+
+### E
+
+Want to describe the following function
+
+```
+x = f(i,j) 
+y = f(i,j) 
+z = k
+```
+
+```json
+{
+    "type" : "sequence",
+    "transformations" : [
+        { "type" : "f", "inputAxes" : ["i", "j"], "outputAxes" : ["x", "y"]}
+        { "type" : "identity", "inputAxes" : ["k"], "outputAxes" : ["z"]}
+    ]
+}
+```
+
+or do we prefer a different `"type"`?
+
+```json
+{
+    "type" : "by_dimension",
+    "transformations" : [
+        { "type" : "f", "inputAxes" : ["i", "j"], "outputAxes" : ["x", "y"]}
+        { "type" : "identity", "inputAxes" : ["k"], "outputAxes" : ["z"]}
+    ]
+}
+```
+
+
 ## With sequences
 
 As of 9 June 2022, the way to do this is by using `inputAxes` and `outputAxes` tags.
@@ -12,6 +195,7 @@ For all of our examples, lets use these
 ```json
 { "name" : "ijk", "axes" : [ {"name" : "i"}, {"name" : "j"}, {"name" : "k"} ]},
 { "name" : "xyz", "axes" : [ {"name" : "x"}, {"name" : "y"}, {"name" : "z"} ]}
+{ "name" : "xyz2", "axes" : [ {"name" : "x"}, {"name" : "y"}, {"name" : "z"} ]}
 ```
 
 </details>
@@ -33,6 +217,80 @@ If every axis is included, things are clear:
   "output" : "xyz"
 }
 ```
+</details>
+
+<details>
+
+Our rule is that `inputAxes` and `outputAxes` should default to being the axes of the input / output spaces in
+order, so
+
+<summary>example 2</summary>
+
+this
+```json
+{
+  "type" : "scale", 
+  "scale" : [2, 3,4], 
+  "input" : "ijk",
+  "output" : "xyz"
+}
+```
+
+implies this
+
+```json
+{
+  "type" : "scale", 
+  "scale" : [2, 3, 4], 
+  "input" : "ijk",
+  "output" : "xyz",
+  "inputAxes" : ["i", "j", "k"],
+  "outputAxes" : ["x","y","z"] ,
+}
+```
+
+
+</details>
+
+Cool. So far, so good. I think this should be invalid because not all output dimensions are appear.
+
+<details>
+
+<summary>example 3</summary>
+
+```json
+{
+  "type" : "scale", 
+  "scale" : [2, 3], 
+  "input" : "ijk",
+  "output" : "xyz",
+  "inputAxes" : ["i", "j"],
+  "outputAxes" : ["x","y"] ,
+}
+```
+
+Since the output axis "z" is missing in "outputAxes" the above is invalid.
+
+</details>
+
+
+<details>
+
+<summary>but what should this mean</summary>
+
+```json
+{
+  "type" : "scale", 
+  "scale" : [2, 3], 
+  "input" : "xyz",
+  "output" : "xyz2",
+  "inputAxes" : ["x", "y"],
+  "outputAxes" : ["x","y"] ,
+}
+```
+
+Since the output axis "z" is missing in "outputAxes" the above is invalid.
+
 </details>
 
 ## Scope
