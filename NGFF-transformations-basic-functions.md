@@ -37,3 +37,11 @@ out[M] = f( in[N] )
 
 Is a function whose inputs is a list, and whose output is a list. 
 
+
+### Notes
+
+Add a map from axis name to axis name that can implement permutations, like:
+
+```
+{ "type" : "map", "map" : { "x" : "i", "y":"j", "z":"k" } }
+```
