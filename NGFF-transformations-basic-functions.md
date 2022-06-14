@@ -56,7 +56,7 @@ returns
 
 ```
 
-poist_list_to_map( [1, 2, 3], ['z', 'x', 'y'])
+point_list_to_map( [1, 2, 3], ['z', 'x', 'y'])
 ```
 returns
 ```
@@ -76,7 +76,7 @@ and whose output is the list representation of that point in the given coordinat
 <summary>example 1</summary>
 
 ```
-poist_map_to_list( {x:1, y:2, z:3}, ['x', 'y', 'z'])
+point_map_to_list( {x:1, y:2, z:3}, ['x', 'y', 'z'])
 ```
 returns
 ```
@@ -90,7 +90,7 @@ returns
 <summary>example 2</summary>
 
 ```
-poist_map_to_list( {x:1, y:2, z:3}, ['z', 'x', 'y'])
+point_map_to_list( {x:1, y:2, z:3}, ['z', 'x', 'y'])
 ```
 returns
 ```
@@ -121,10 +121,93 @@ returns
 
 </details>
 
+### `addToRight`
+
+`addToRight` takes two maps and returns a map. It's output keys are the union of the keys of both maps. 
+If the key appears in both maps, the value in the resulting map is the value for the map that is the second
+input argument. For other keys, the value of the output map is the value of the key for the input map in which
+that key appears.
+
+```
+map_out = addToRight( map_left, map_right )
+```
+
+<details>
+
+<summary>example 1</summary>
+
+```
+addToRight( {a:1, b:2}, {c:3, d:4})
+```
+returns
+```
+{a:1, b:2, c:3, d:4}
+```
+
+</details>
+
+<details>
+
+<summary>example 2</summary>
+
+```
+addToRight( {a:1, b:2}, {c:3, b:4})
+```
+returns
+```
+{a:1, b:4, c:3}
+```
+
+</details>
+
+
+### `applyMap`
+
+Suppose a coordinate transformation's `input`, `output`, `inputAxes`, and `outputAxes` are accessible
+as fields of a t object. Assume also that it has an apply method with one argument - a list.
+
+`apply` is a function that takes a coordinate transformation `t`, a point represented as a map `m`,
+It returns a list
+
+```
+m_out = applyMap( t, m )
+```
+
+it's easy to write down `apply` using the above functions:
+
+```
+applyMap( t, m )
+    p_in = point_map_to_list( m, t.inputAxes )
+    p_out = t.apply( p_in )
+    m_tformed = point_list_to_map( p_out, t.outputAxes )
+    return addToRight( m, m_tformed )
+```
+
+### `applySequence`
+
+`applySequence` is a function that takes a list of coordinate transformations, and a point represented as a map.
+It returns a point represented as a map that is the result of applying all the transformations in the list, in
+order, taking into acount their input and output axes.  `applyMap` makes it easy to write down `applySequence`:
+
+```
+applySequence( tforms[], m )
+    for t in tforms
+        m = applyMap( t, m )
+
+    return m
+```
+
+
+## Properties
+
+Given a coordinate system `A`, call `point_list_to_map(l,A)` `R_A`, and call `point_map_to_list(m,A)` `R_A_inv` (think "R"epresentation conversion).
+Given a list `l`, `l = R_A_inv(R_A(l))`, provided that the coordinate system has as many axes as the list's length.
+Given a map `m`, `m = R_A(R_A_inv(m))`, provided that every key in `m` is in `A`, and every axis in `A` is a key in `m`.
+So `R_A` and `R_A_inv` are inverses under appropriate conditions.
+
 ## relating to the spec
 
-Assume that the *implementations* of transformations operate on lists.
-
+Assume that the *implementations* of transformations operate on lists. 
 
 
 ```json
@@ -134,18 +217,37 @@ Assume that the *implementations* of transformations operate on lists.
         { "name": "xyz", "axes" : [ "x", "y", "z" ]}
     ],
     "coordinateTransformations" : [
-    {
-        "input" : "ijk",
-        "output" : "xyz",
-        "inputAxes" : ["i", "k"],
-        "outputAxes" : ["x", "y"],
-    } 
+        {
+            "type" : "sequence",
+            "input" : "ijk",
+            "output" : "xyz",
+            "transformations" : [
+            { "name" : "f" "inputAxes" : ["i", "k"], "outputAxes" : ["x", "y"] }, 
+            { "name" : "g" "inputAxes" : ["j"], "outputAxes" : ["z"] } 
+        ]
+        } 
     ],
 }
-
 ```
 
-### Notes
+In the example above, suppose the coordinate transformation `f` is implemented such that it takes one argument:
+a list of length 2, and has one output: a list of length 2.
+Similarly the coordinate transformation `g` is implemented such that it takes one argument:
+a list of length 1, and has one output: a list of length 1.
+
+```
+out_list_2 = f( in_list_2 )
+out_list_1 = g( in_list_1 )
+```
+
+The set of `inputAxes` and `outputAxes` define "intermediate" coordinate systems, we'll call them "ik", "j", "xy", and "z"
+respectively. As above, say `R_ik` converts a point represented as a list to a map representation for coordinate
+system `ik`.
+
+
+
+
+## Notes
 
 Add a map from axis name to axis name that can implement permutations, like:
 
