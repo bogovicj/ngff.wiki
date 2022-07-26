@@ -11,11 +11,11 @@ A transformation that describes pixel spacing / offset in physical units
 ### resolution example 
 
 This transform specification would be appropriate in the metadata for a 3D dataset called "volume".
-Note that the `inputSpace` for the transformation could be omitted because empty or missing spaces
+Note that the `input` for the transformation could be omitted because empty or missing coordinate system
 default to the array-space, which in this case has the name "volume".;
 
 ```json
-"spaces" : [
+"coordinateSystems" : [
   {
     "name" : "volume_micrometers",
     "axes" : [
@@ -25,13 +25,13 @@ default to the array-space, which in this case has the name "volume".;
     ]
   }
 ],
-"transformations": [
+"coordinateTransformations": [
   {
     "name": "to_micrometers",
     "type": "scale",
     "scale" : [1.1, 2.2, 3.3],
-    "inputSpace" : "volume",
-    "outputSpace" : "volume_micrometers"
+    "input" : "volume",
+    "output" : "volume_micrometers"
   }
 ]
 ```
@@ -47,7 +47,7 @@ Note the input space of the transform "to_crop_micrometers" refers to the defaul
 the `inputSpace` field may be omitted if this metadata appears in the attributes of "crop"
 
 ```json
-"spaces" : [
+"coordinateSystems" : [
   {
     "name" : "volume_micrometers",
     "axes" : [
@@ -65,20 +65,20 @@ the `inputSpace` field may be omitted if this metadata appears in the attributes
     ]
   }
 ],
-"transformations": [
+"coordinateTransformations": [
   {
     "name": "to_crop_micrometers",
     "type": "scale",
     "scale" : [1.1, 2.2, 3.3],
-    "inputSpace" : "crop",
-    "outputSpace" : "crop_micrometers"
+    "input" : "crop",
+    "output" : "crop_micrometers"
   },
   {
     "name": "crop_um",
     "type": "translation",
     "scale" : [11, 22, 33],
-    "inputSpace" : "crop_micrometers",
-    "outputSpace" : "volume_micrometers"
+    "input" : "crop_micrometers",
+    "output" : "volume_micrometers"
   }
 ]
 ```
@@ -90,7 +90,7 @@ To correctly display the crop in the original "volume" space, we need a sequence
 In example 1 above, the crop translation is given in physical units. It is possible specify the offset in pixel units, like this:
 
 ```json
-"spaces" : [
+"coordinateSystems" : [
   {
     "name" : "volume_micrometers",
     "axes" : [
@@ -100,20 +100,20 @@ In example 1 above, the crop translation is given in physical units. It is possi
     ]
   }
 ],
-"transformations": [
+"coordinateTransformations": [
   {
     "name": "crop_offset",
     "type": "translation",
     "scale" : [10, 10, 10],
-    "inputSpace" : "crop",
-    "outputSpace" : "volume"
+    "input" : "crop",
+    "output" : "volume"
   },
   {
     "name": "to_micrometers",
     "type": "scale",
     "scale" : [1.1, 2.2, 3.3],
-    "inputSpace" : "volume",
-    "outputSpace" : "volume_micrometers"
+    "input" : "volume",
+    "output" : "volume_micrometers"
   }
 ]
 ```
@@ -128,7 +128,7 @@ A transformation that represents an image being registered to another image.
 The examples below will assume the "volume" dataset as in [native-resolution](#native-resolution), and a "target" dataset with this metadata:
 
 ```json
-"spaces" : [
+"coordinateSystems" : [
   {
     "name" : "target_micrometers",
     "axes" : [
@@ -138,13 +138,13 @@ The examples below will assume the "volume" dataset as in [native-resolution](#n
     ]
   }
 ],
-"transformations": [
+"coordinateTransformations": [
   {
     "name": "to_target_micrometers",
     "type": "scale",
     "scale" : [1.1, 1.1, 1.1],
-    "inputSpace" : "target",
-    "outputSpace" : "target_micrometers"
+    "input" : "target",
+    "output" : "target_micrometers"
   }
 ]
 ```
@@ -158,8 +158,8 @@ An affine registration from volume to target is simply a transformation between 
   "name": "volume-to-target",
   "type": "affine",
   "affine" : [1.1, 0.2, 0.3, 40,   0.5, 1.6, 0.7, 80,  0.9, 0.10, 1.11, 120],
-  "inputSpace" : "volume_micrometers",
-  "outputSpace" : "target_micrometers"
+  "input" : "volume_micrometers",
+  "output" : "target_micrometers"
 }
 ```
 
