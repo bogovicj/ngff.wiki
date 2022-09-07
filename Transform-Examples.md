@@ -83,7 +83,7 @@ the `inputSpace` field may be omitted if this metadata appears in the attributes
 ]
 ```
 
-To correctly display the crop in the original "volume" space, we need a sequence transforms that take the dataset from "array space" to "volume" space.  In this case, that path is `"" -> crop_micrometers -> volume`, so the the sequence of transforms is would be `["to_crop_micrometers", "crop_um"]`
+To correctly display the crop in the original "volume" space, we need a sequence transforms that take the dataset from "array space" to "volume" space.  In this case, that path is `"crop" -> crop_micrometers -> volume`, so the the sequence of transforms is would be `["to_crop_micrometers", "crop_um"]`
 
 ### crop example 2
 
@@ -117,7 +117,7 @@ In example 1 above, the crop translation is given in physical units. It is possi
   }
 ]
 ```
-Just as above, we want a sequence transforms that take the dataset from "array space" to "volume" space.  In this case, that path is `"" -> crop_px -> volume`, so the the sequence of transforms is would be `["crop_offset", "crop_to_micrometers"]`
+Just as above, we want a sequence transforms that take the dataset from "array space" to "volume" space.  In this case, that path is `"crop" -> crop_px -> volume`, so the the sequence of transforms is would be `["crop_offset", "crop_to_micrometers"]`
 
 Note that the axes of `crop_px` are discrete.
 
