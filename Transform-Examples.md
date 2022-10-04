@@ -2,17 +2,15 @@
 
 These examples correspond to those stories / use cases [here](https://github.com/ome/ngff/issues/84). 
 
-Note the use of [the space-with-no-name, "array space"](https://github.com/bogovicj/ngff/blob/coord-transforms/latest/index.bs#L245-L250).
-
 ## Native resolution
 
 A transformation that describes pixel spacing / offset in physical units
 
 ### resolution example 
 
-This transform specification would be appropriate in the metadata for a 3D dataset called "volume".
+This transform specification would be appropriate in the metadata for a 3D dataset called "/volume".
 Note that the `input` for the transformation could be omitted because empty or missing coordinate system
-default to the array-space, which in this case has the name "volume".;
+default to the array-space, which in this case has the name "/volume".;
 
 ```json
 "coordinateSystems" : [
@@ -26,11 +24,10 @@ default to the array-space, which in this case has the name "volume".;
   }
 ],
 "coordinateTransformations": [
-  {
-    "name": "to_micrometers",
+  { "name": "to_micrometers",
     "type": "scale",
     "scale" : [1.1, 2.2, 3.3],
-    "input" : "volume",
+    "input" : "/volume/0/image",
     "output" : "volume_micrometers"
   }
 ]
@@ -38,13 +35,33 @@ default to the array-space, which in this case has the name "volume".;
 
 ## Crop
 
-A transformation that describes the relationship of a crop or cutout to a whole.
+A transformation that describes the relationship of a subset ("crop" or "cutout") to a whole.
 
 ### crop example 1
 
-Assume two 3D datasets exist, one called "volume" (the whole image) and "crop", a subset of volume.
-Note the input space of the transform "to_crop_micrometers" refers to the default array-space, and as such,
-the `inputSpace` field may be omitted if this metadata appears in the attributes of "crop"
+Assume two 3D datasets exist, one called "/volume/0/image" (the whole image) and "/crop/0/image", a subset of volume.
+Note the input space of the transform "to_crop_micrometers" refers to the array-coordinate-system.
+
+<pre>
+store.zarr                   # Root folder of the zarr store
+│
+├── .zattrs                  # coordinate transformations describing the relationship between two image coordinate systems
+│                            # are stored in the attributes of the parent group.
+│                             
+├── volume
+│   ├── .zattrs              # group level attributes (multiscales)
+│   └── 0                    # a group containing the 0th scale
+│       └── image            # a zarr array 
+│           ├── .zattrs      # physical coordinate system goes here
+│           └── .zarray      # the array attributes
+└── crop                    
+    ├── .zattrs              # group level attributes (multiscales)
+    └── 0                    # a group containing the 0th scale
+        └── image            # a zarr array 
+            ├── .zattrs      # physical coordinate system goes here
+            └── .zarray      # the array attributes
+</pre>
+
 
 ```json
 "coordinateSystems" : [
@@ -70,7 +87,7 @@ the `inputSpace` field may be omitted if this metadata appears in the attributes
     "name": "to_crop_micrometers",
     "type": "scale",
     "scale" : [1.1, 2.2, 3.3],
-    "input" : "crop",
+    "input" : "/crop/0/image",
     "output" : "crop_micrometers"
   },
   {
@@ -105,14 +122,14 @@ In example 1 above, the crop translation is given in physical units. It is possi
     "name": "crop_offset",
     "type": "translation",
     "scale" : [10, 10, 10],
-    "input" : "crop",
+    "input" : "/crop",
     "output" : "volume"
   },
   {
     "name": "to_micrometers",
     "type": "scale",
     "scale" : [1.1, 2.2, 3.3],
-    "input" : "volume",
+    "input" : "/volume",
     "output" : "volume_micrometers"
   }
 ]
