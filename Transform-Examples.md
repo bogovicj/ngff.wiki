@@ -40,13 +40,18 @@ A transformation that describes the relationship of a subset ("crop" or "cutout"
 ### crop example 1
 
 Assume two 3D datasets exist, one called "/volume/0/image" (the whole image) and "/crop/0/image", a subset of volume.
-Note the input space of the transform "to_crop_micrometers" refers to the array-coordinate-system.
 
 <pre>
 store.zarr                   # Root folder of the zarr store
 │
 ├── .zattrs                  # coordinate transformations describing the relationship between two image coordinate systems
-│                            # are stored in the attributes of the parent group.
+│                            # are stored in the attributes of their parent group.
+│                            # transformations between 'volume' and 'crop' coordinate systems are stored here.
+│
+├── transformations          # transformations that use array storage go in a "transformations" zarr group.
+│   └── displacements        # for example, a zarray containing a displacement field
+│       ├── .zattrs
+│       └── .zarray
 │                             
 ├── volume
 │   ├── .zattrs              # group level attributes (multiscales)
@@ -62,6 +67,55 @@ store.zarr                   # Root folder of the zarr store
             └── .zarray      # the array attributes
 </pre>
 
+`/volume/0/image/.zattrs` contains:
+
+```json
+"coordinateSystems" : [
+  {
+    "name" : "volume_micrometers",
+    "axes" : [
+      {"name": "x", "type": "space", "unit": "micrometer"},
+      {"name": "y", "type": "space", "unit": "micrometer"},
+      {"name": "z", "type": "space", "unit": "micrometer"}
+    ]
+  }
+],
+"coordinateTransformations": [
+  {
+    "name": "to_volume_micrometers",
+    "type": "scale",
+    "scale" : [1.1, 2.2, 3.3],
+    "input" : "/volume/0/image",
+    "output" : "volume_micrometers"
+  }
+]
+```
+
+`/crop/0/image/.zattrs` contains:
+
+```json
+"coordinateSystems" : [
+  {
+    "name" : "crop_micrometers",
+    "axes" : [
+      {"name": "x", "type": "space", "unit": "micrometer"},
+      {"name": "y", "type": "space", "unit": "micrometer"},
+      {"name": "z", "type": "space", "unit": "micrometer"}
+    ]
+  }
+],
+"coordinateTransformations": [
+  {
+    "name": "to_crop_micrometers",
+    "type": "scale",
+    "scale" : [1.1, 2.2, 3.3],
+    "input" : "/crop/0/image",
+    "output" : "crop_micrometers"
+  }
+]
+```
+
+`/.zattrs` contains:
 
 ```json
 "coordinateSystems" : [
@@ -76,20 +130,13 @@ store.zarr                   # Root folder of the zarr store
   {
     "name" : "crop_micrometers",
     "axes" : [
-      {"name": "crop-x", "type": "space", "unit": "micrometer"},
-      {"name": "crop-y", "type": "space", "unit": "micrometer"},
-      {"name": "crop-z", "type": "space", "unit": "micrometer"}
+      {"name": "x", "type": "space", "unit": "micrometer"},
+      {"name": "y", "type": "space", "unit": "micrometer"},
+      {"name": "z", "type": "space", "unit": "micrometer"}
     ]
   }
 ],
 "coordinateTransformations": [
-  {
-    "name": "to_crop_micrometers",
-    "type": "scale",
-    "scale" : [1.1, 2.2, 3.3],
-    "input" : "/crop/0/image",
-    "output" : "crop_micrometers"
-  },
   {
     "name": "crop_um",
     "type": "translation",
@@ -100,16 +147,27 @@ store.zarr                   # Root folder of the zarr store
 ]
 ```
 
-To correctly display the crop in the original "volume" space, we need a sequence transforms that take the dataset from "array space" to "volume" space.  In this case, that path is `"crop" -> crop_micrometers -> volume`, so the the sequence of transforms is would be `["to_crop_micrometers", "crop_um"]`
+To correctly display the crop in the original "volume" space, we need a sequence transforms that take the dataset from "array
+space" to "volume" space.  In this case, that path is `"crop" -> crop_micrometers -> volume_micrometers`, so the the sequence of transforms
+is would be `["to_crop_micrometers", "crop_um"]`
 
 ### crop example 2
 
-In example 1 above, the crop translation is given in physical units. It is possible specify the offset in pixel units, like this:
+In example 1 above, the crop translation is given in physical units. It is possible specify the offset in pixel units.
+
 
 ```json
 "coordinateSystems" : [
   {
     "name" : "volume_micrometers",
+    "axes" : [
+      {"name": "x", "type": "space", "unit": "micrometer"},
+      {"name": "y", "type": "space", "unit": "micrometer"},
+      {"name": "z", "type": "space", "unit": "micrometer"}
+    ]
+  },
+  {
+    "name" : "crop_micrometers",
     "axes" : [
       {"name": "x", "type": "space", "unit": "micrometer"},
       {"name": "y", "type": "space", "unit": "micrometer"},
@@ -122,8 +180,8 @@ In example 1 above, the crop translation is given in physical units. It is possi
     "name": "crop_offset",
     "type": "translation",
     "scale" : [10, 10, 10],
-    "input" : "/crop",
-    "output" : "volume"
+    "input" : "/crop/0/image",
+    "output" : "/volume/0/image"
   },
   {
     "name": "to_micrometers",
@@ -134,9 +192,8 @@ In example 1 above, the crop translation is given in physical units. It is possi
   }
 ]
 ```
-Just as above, we want a sequence transforms that take the dataset from "array space" to "volume" space.  In this case, that path is `"crop" -> crop_px -> volume`, so the the sequence of transforms is would be `["crop_offset", "crop_to_micrometers"]`
-
-Note that the axes of `crop_px` are discrete.
+Just as above, we want a sequence transforms that take the dataset from "array space" to "volume" space.  In this case, that
+path is `/crop/0/image -> /volume/0/image -> volume_micrometers`, so the the sequence of transforms is would be `["crop_offset", "to_micrometers"]`
 
 ## Affine registration
 
